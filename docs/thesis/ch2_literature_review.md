@@ -162,10 +162,27 @@ the DDD corpus or compares model families for Khmer under one protocol.
 | Darayut/Omnilingual-ASR-Khm [11] | Omnilingual CTC 300M | unnamed Khmer corpus + code-switching | 12.03% CER, FLEURS |
 | songhieng/whisper-small-khmer-v1 [22] | Whisper small | not checked | not checked |
 | gagan3012/wav2vec2-xlsr-khmer [22] | wav2vec2-XLSR | Common Voice, OpenSLR Khmer | not checked |
+| seanghay/Qwen3-ASR-0.6B-Khmer [29] | Qwen3-ASR 0.6B | ≈700 h (≈384k clips) of the DDD corpus | own held-out DDD set |
+| Nukthean/krama-asr-khmer [30] | 343M; Gemma speech encoder, Khmer-cluster decoder | 1,568.77 h in 8 domains, incl. **all of the DDD corpus** (449,458 clips, 20 speakers) and FLEURS train | 6.32% CER FLEURS test (755 clips, beam 5) |
+| muyleanging/Sota-ASR-Khmer [31] | 26M, trained from scratch | ≈1,574 h real + synthetic, incl. ≈1,062 h of the DDD corpus | 7.81% CER FLEURS test (655 clips, beam 5) |
+| noson71/NOSON_ASR [32] | Whisper large-v3-turbo | Khmer–English code-switching data | 19.98% CER FLEURS Khmer test (771 clips) |
 
 These numbers cannot be compared with each other or with ours: test sets, normalization rules and
 the treatment of spaces differ or are not stated, and models trained on the DDD corpus may have seen
 test sentences, since the corpus has no official split and every sentence is read by four speakers.
+
+**Recent models (late 2026).** Between July and December 2026 several Khmer models appeared on Hugging
+Face (the last four rows of Table 2.1; cards read on 9 December 2026). They are larger efforts than
+earlier community fine-tunes — up to about 1,600 hours of training speech — but three of the four
+train on the DDD corpus, two on all or nearly all of it. Any test drawn from that corpus therefore
+contains speakers and sentences these models have heard, so it cannot rank them fairly against each
+other or against the models of this thesis; FLEURS is the only shared test that none of them trains
+on, and even there the cards use different clip subsets (655, 755 or 771 clips) and normalization. One
+card normalizes ឲ្យ and អោយ to ឱ្យ before scoring [30] — the same spelling variant that the error
+analysis of this thesis identifies (Chapter 5). A fifth model listed in November 2026,
+phonsobon/khmer-asr-Conformer-CTC, was no longer available on 9 December 2026. None of these models
+is described in a peer-reviewed paper, and none compares training choices under one protocol; they
+strengthen the case for a leakage-aware benchmark rather than close the gap in Section 2.9.
 
 ## 2.8 Evaluation practice
 
@@ -279,6 +296,14 @@ speech [25]. This thesis addresses that gap with research questions RQ1–RQ4.
 28. RAG-powered Khmer audio learning and AI conversational tutor for inclusive education. IEEE Xplore
     document 11702923. https://ieeexplore.ieee.org/abstract/document/11702923/ *Authors, venue, year
     and full text not yet read (page not accessible to automated tools).*
+29. seanghay. Qwen3-ASR-0.6B-Khmer. Model card, Hugging Face (Apache-2.0), card dated 3 July 2026,
+    accessed 9 Dec 2026. https://huggingface.co/seanghay/Qwen3-ASR-0.6B-Khmer
+30. Nukthean. Krama Khmer ASR (krama-asr-khmer). Model card, Hugging Face (Apache-2.0), card dated
+    26 Nov 2026, accessed 9 Dec 2026. https://huggingface.co/Nukthean/krama-asr-khmer
+31. muyleanging. Sota-ASR-Khmer. Model card, Hugging Face (preview licence, evaluation use), card dated
+    24 Nov 2026, accessed 9 Dec 2026. https://huggingface.co/muyleanging/Sota-ASR-Khmer
+32. noson71. NOSON_ASR (Khmer–English code-switching Whisper). Model card, Hugging Face (Apache-2.0),
+    card dated 1 Dec 2026, accessed 9 Dec 2026. https://huggingface.co/noson71/NOSON_ASR
 
 ### To verify before submission
 - Read the full texts of [26]–[28] in a browser (IEEE Xplore through the university library; HAL and
