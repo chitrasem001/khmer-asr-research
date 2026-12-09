@@ -52,6 +52,20 @@ class Transcriber:
     def num_parameters(self) -> int:
         return sum(p.numel() for p in self.model.parameters())
 
+    @property
+    def frame_seconds(self) -> float:
+        """Duration of one CTC output frame (MMS: 320 samples = 20 ms)."""
+        return self.model.config.inputs_to_logits_ratio / SAMPLING_RATE
+
+    @torch.inference_mode()
+    def ctc_log_probs(self, audio: np.ndarray) -> np.ndarray:
+        """Per-frame log-probabilities (frames x vocabulary) of a CTC model, for timing."""
+        if self.spec.family != "mms":
+            raise ValueError("Frame log-probabilities need a CTC (MMS) model")
+        inputs = self.processor(audio, sampling_rate=SAMPLING_RATE, return_tensors="pt")
+        logits = self.model(inputs.input_values.to(self.device, self.dtype)).logits[0]
+        return torch.log_softmax(logits.float(), dim=-1).cpu().numpy()
+
     @torch.inference_mode()
     def transcribe(self, audio: list[np.ndarray]) -> list[str]:
         if self.spec.family == "whisper":

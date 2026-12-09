@@ -19,7 +19,8 @@ The code is a Python package (`src/khmer_asr`) with thin command-line scripts (`
 | Training | `training/data.py`, `training/finetune.py`, `scripts/train.py` | Datasets, collators, model setup, one-command runs |
 | Evaluation | `evaluation/metrics.py`, `evaluation/run.py`, `scripts/evaluate.py` | CER, error rates, RTF, predictions |
 | Analysis | `evaluation/error_analysis.py`, `scripts/error_analysis.py` | Character-level error analysis |
-| Demo | `app/` | Web demo (FastAPI + React) comparing models on test clips or uploads |
+| Demo | `app/` | Web demo (FastAPI + React): compare models on test clips or uploads, live microphone captions, subtitles |
+| Subtitles | `inference/subtitles.py` | Split long media at pauses, time characters with CTC, write SRT/WebVTT |
 
 Main libraries: PyTorch, Hugging Face Transformers, jiwer (alignment and error counts), soxr
 (resampling), pandas. Exact versions are pinned in `requirements.lock.txt` and recorded per run
@@ -126,10 +127,33 @@ computed from these saved predictions, so they need no further GPU time. Speed (
 not compared across runs, because models were scored on different GPUs (laptop for zero-shot and the
 first 10-hour models, A40 for the rest).
 
-## 4.8 Reproducibility
+## 4.8 Application: the demo and Khmer subtitles
+
+The models are packaged in a local web application (Khmer ASR Studio) with four views: comparing
+models on a test clip or an upload, with character errors highlighted; **live microphone
+captions**, refreshed every 1.5 s by the fast CTC model (about 0.13–0.21 s per update on the laptop
+GPU); **subtitles** for audio or video files; and the results tables.
+
+The subtitle view addresses a practical need of Khmer content creators: timed captions. A file (up
+to 30 minutes) is decoded to 16 kHz with ffmpeg, split at pauses into pieces of at most 12 s, and
+transcribed piece by piece. Timing comes from the CTC model, which predicts one symbol per 20 ms: the
+frames that emit a character give its time. When Whisper writes the text, the CTC model is forced to
+align that exact text to the audio (CTC forced alignment), so Whisper's wording gets the CTC model's
+timing. Characters are then grouped into lines of at most 40 characters or 6 s; a long line is
+broken only where a new Khmer cluster starts — never before a vowel sign, subscript or other mark —
+at a space if there is one, otherwise at the longest silence, which usually falls between words.
+The result can be edited in the browser and downloaded as SRT or WebVTT.
+
+On a 92 s recording made of eight test clips separated by pauses, every one of the 34 subtitle lines
+fell inside the clip it belongs to, with both text sources. The MMS path took 2.4 s and the Whisper
+path 87 s on the laptop GPU. Subtitle timing was not evaluated further, because the corpus has no
+word-level timestamps; it is a demonstration, not a reported result.
+
+## 4.9 Reproducibility
 
 - The dataset, every model and FLEURS are pinned to revisions; the split is rebuilt from
-  configuration and verified by hash.
+  configuration and verified by hash. Since November 2026 the dataset requires approved access
+  (Section 3.1).
 - Every run directory holds its resolved configuration, console log, training log
   (`log_history.json`), run record (`run_info.json`) and package list; all are in git. Model weights
   (0.9–3.6 GB each) are in a private model repository and are not committed.

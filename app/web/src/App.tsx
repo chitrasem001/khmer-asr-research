@@ -3,12 +3,13 @@ import { getModels } from "./api";
 import Header, { type Tab } from "./components/Header";
 import CompareTab from "./components/CompareTab";
 import LiveTab from "./components/LiveTab";
+import SubtitlesTab from "./components/SubtitlesTab";
 import ResultsTab from "./components/ResultsTab";
 import type { ModelsResponse } from "./types";
 
 const tabFromHash = (): Tab => {
   const hash = window.location.hash.slice(1);
-  return hash === "results" || hash === "live" ? hash : "compare";
+  return hash === "results" || hash === "live" || hash === "subtitles" ? hash : "compare";
 };
 
 export default function App() {
@@ -39,6 +40,7 @@ export default function App() {
         {error && <div className="error">{error}</div>}
         {models && tab === "compare" && <CompareTab models={models.models} />}
         {models && tab === "live" && <LiveTab models={models.models} />}
+        {models && tab === "subtitles" && <SubtitlesTab models={models.models} />}
         {models && tab === "results" && <ResultsTab />}
       </main>
     </>

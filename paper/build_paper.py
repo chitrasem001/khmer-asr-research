@@ -960,7 +960,11 @@ def build() -> Path:
         "speech resembles the training corpus."
     ))
     para(doc, (
-        "Code, configurations and split manifests: github.com/chitrasem001/khmer-asr-research."
+        "Code, configurations, split manifests, predictions and run logs: "
+        "github.com/chitrasem001/khmer-asr-research. The corpus was openly downloadable when the "
+        "experiments ran (last download 31 October 2026); since November 2026 it is gated on Hugging "
+        "Face and needs an access request approved by Digital Divide Data (licence unchanged, "
+        "CC BY-SA 4.0)."
     ), bold_lead="Reproducibility. ")
 
     doc.add_heading("References", level=1)

@@ -14,6 +14,13 @@ The study uses the **Khmer ASR Cultural Dataset** from Digital Divide Data [10],
 on Cambodian cultural topics, stored as 4,447 parquet files with audio and metadata (speaker,
 transcript, topic, duration).
 
+**Data availability.** All experiments in this thesis used the corpus while it was openly
+downloadable (last download 31 October 2026). By 11 November 2026 the publisher had made it *gated
+with manual approval* on Hugging Face: downloading now requires an access request that Digital Divide
+Data approves. The licence (CC BY-SA 4.0) is unchanged. Reproducing the experiments therefore needs
+approved access. The split manifests (clip IDs and transcripts), predictions and run logs released
+with this thesis contain no audio and remain public, with attribution to Digital Divide Data.
+
 ### 3.1.1 Full-corpus audit
 
 The dataset card is internally inconsistent, so before any modelling we audited **every file**,

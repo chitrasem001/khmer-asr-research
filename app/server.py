@@ -9,6 +9,8 @@ character errors against the reference. Results tab: the numbers in experiments/
 import io
 import json
 import os
+import shutil
+import tempfile
 import threading
 import time
 from pathlib import Path
@@ -18,11 +20,12 @@ import pandas as pd
 import soundfile as sf
 import torch
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from khmer_asr.data.audio import TARGET_SR, clip_path, to_target_rate
 from khmer_asr.evaluation.alignment import align
+from khmer_asr.inference.subtitles import load_media, make_cues, speech_regions, transcribe_regions
 from khmer_asr.models.asr import ModelSpec, Transcriber
 from khmer_asr.utils import load_config
 
@@ -136,6 +139,67 @@ def transcribe(
                 pass
         results.append(entry)
     return {"duration": round(duration, 2), "reference": reference, "device": DEVICE, "results": results}
+
+
+@app.post("/api/subtitles")
+def subtitles(
+    model: Annotated[str, Form()],
+    file: Annotated[UploadFile, File()],
+) -> StreamingResponse:
+    """Timed subtitles for an audio or video file, streamed as JSON lines: info, progress..., result.
+
+    The file is split at pauses; `model` writes the text and the configured CTC aligner times it.
+    """
+    sub = CFG.get("subtitles", {})
+    aligner_id = sub.get("aligner")
+    if aligner_id not in MODELS or MODELS[aligner_id]["family"] != "mms":
+        raise HTTPException(400, "Subtitles need a CTC (MMS) aligner in configs/demo.yaml")
+    if model not in MODELS:
+        raise HTTPException(404, f"Unknown model {model}")
+    with tempfile.NamedTemporaryFile(delete=False, suffix=Path(file.filename or "media").suffix) as tmp:
+        shutil.copyfileobj(file.file, tmp)
+    try:
+        wav = load_media(tmp.name)
+    except (ValueError, RuntimeError) as err:
+        raise HTTPException(400, str(err)) from err
+    finally:
+        os.unlink(tmp.name)
+    duration = len(wav) / TARGET_SR
+    limit = 60 * sub.get("max_minutes", 30)
+    if duration > limit:
+        raise HTTPException(400, f"File is {duration / 60:.1f} min; the demo accepts up to {limit // 60} min")
+    regions = speech_regions(wav)
+
+    def events():
+        def line(obj: dict) -> bytes:
+            return (json.dumps(obj, ensure_ascii=False) + "\n").encode("utf-8")
+
+        yield line({"type": "info", "duration": round(duration, 2), "regions": len(regions),
+                    "model": MODELS[model]["label"], "device": DEVICE})
+        t0 = time.perf_counter()
+        try:
+            with _lock:
+                aligner = _transcriber(aligner_id)
+                text_model = None if model == aligner_id else _transcriber(model)
+            steps = transcribe_regions(wav, regions, aligner, text_model)
+            chars = []
+            while True:
+                with _lock:  # one model call at a time: the laptop GPU has 8 GB
+                    step = next(steps, None)
+                if step is None:
+                    break
+                k, total, timed = step
+                chars += timed
+                yield line({"type": "progress", "done": k + 1, "total": total})
+            cues = make_cues(chars)
+            yield line({"type": "result", "seconds": round(time.perf_counter() - t0, 1),
+                        "cues": [{"start": round(c.start, 3), "end": round(c.end, 3), "text": c.text}
+                                 for c in cues]})
+        except (RuntimeError, ValueError, OSError) as err:  # incl. CUDA out of memory; the HTTP
+            # status is already sent, so the error goes into the stream
+            yield line({"type": "error", "detail": str(err)})
+
+    return StreamingResponse(events(), media_type="application/x-ndjson")
 
 
 def _runs(folder: str) -> dict[str, dict]:

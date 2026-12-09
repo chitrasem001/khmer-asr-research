@@ -1,10 +1,11 @@
 import type { ModelsResponse } from "../types";
 
-export type Tab = "compare" | "live" | "results";
+export type Tab = "compare" | "live" | "subtitles" | "results";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "compare", label: "Compare" },
   { id: "live", label: "Live" },
+  { id: "subtitles", label: "Subtitles" },
   { id: "results", label: "Results" },
 ];
 

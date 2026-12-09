@@ -40,6 +40,11 @@ models:
     revision: null
     language: km
 
+# Subtitles tab: the CTC model that times every character (it also writes the text when chosen).
+subtitles:
+  aligner: mms-m2-100h
+  max_minutes: 30
+
 samples:
   manifest: data/manifests/test.csv
   audio_dir: data/processed/audio
