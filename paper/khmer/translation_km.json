@@ -1,0 +1,710 @@
+[
+ {
+  "en": "Fine-Tuning Pretrained Models for Khmer Speech Recognition: Leakage-Free Evaluation, Data Scaling and Adapter Initialisation",
+  "km": "ការបណ្តុះបណ្តាលបន្ថែមម៉ូដែលដែលបានបណ្តុះបណ្តាលជាមុន សម្រាប់ការសម្គាល់សំឡេងនិយាយភាសាខ្មែរ៖ ការវាយតម្លៃដោយគ្មានការលេចធ្លាយទិន្នន័យ ការពង្រីកទំហំទិន្នន័យ និងការចាប់ផ្តើម Adapter"
+ },
+ {
+  "en": "Data Science in Computer Science, Royal University of Phnom Penh, Cambodia",
+  "km": "វិទ្យាសាស្ត្រទិន្នន័យក្នុងវិទ្យាសាស្ត្រកុំព្យូទ័រ សាកលវិទ្យាល័យភូមិន្ទភ្នំពេញ ប្រទេសកម្ពុជា"
+ },
+ {
+  "en": "Abstract",
+  "km": "សេចក្តីសង្ខេប"
+ },
+ {
+  "en": "Khmer remains under-resourced for automatic speech recognition (ASR), and published Khmer results are hard to compare because they use different test sets, text normalization and training data. We audit the full Digital Divide Data Khmer corpus (450,396 utterances, 1,073.9 h, 20 speakers) and find that every sentence is read by four different speakers, so a random split leaks test sentences into training. We define a split that holds out both speakers and every sentence they read, a documented Khmer text normalization protocol, and a space-insensitive character error rate (CER). Zero-shot, all three Whisper models fail on Khmer (CER ≥ 133%), looping on a repeated character or misidentifying the language, whereas the MMS-1B CTC model with its Khmer adapter reaches 9.7% CER on the held-out test set. Fine-tuning on nested 10, 50 and 100 h subsets lowers test CER for both families; Whisper small gains most, from 19.4% at 10 h to 4.7% at 100 h, overtaking MMS (5.2%). On the out-of-domain FLEURS benchmark the ranking reverses (MMS 15.0%, Whisper 24.5%), showing that a same-corpus test set overstates real-world quality. Starting the MMS adapter from Meta's released Khmer adapter instead of from scratch lowers CER at both 10 and 100 h and gives the most robust model (4.62% test, 14.36% FLEURS, below zero-shot MMS). Whisper small trained on all 872 h reaches 2.85% on the test set but 18.61% on FLEURS, and is 34% more accurate on speakers seen in training than on new ones, so held-out speakers are essential for a fair estimate. Scored with the same protocol, a recent community model trained on about 1,570 h reaches 11.37% on FLEURS, and a third of FLEURS references contain English words in Latin letters that move every model's score by several points.",
+  "km": "ភាសាខ្មែរនៅតែខ្វះធនធានសម្រាប់ការសម្គាល់សំឡេងនិយាយដោយស្វ័យប្រវត្តិ (ASR) ហើយលទ្ធផលដែលបានបោះពុម្ពផ្សាយសម្រាប់ភាសាខ្មែរ ពិបាកប្រៀបធៀបគ្នា ដោយសារវាប្រើសំណុំតេស្ត វិធីធ្វើបទដ្ឋានអត្ថបទ និងទិន្នន័យហ្វឹកហាត់ខុសៗគ្នា។ យើងបានត្រួតពិនិត្យទាំងស្រុងលើសំណុំទិន្នន័យសំឡេងខ្មែររបស់ Digital Divide Data (450,396 ឃ្លា 1,073.9 ម៉ោង អ្នកនិយាយ 20 នាក់) ហើយរកឃើញថា ប្រយោគនីមួយៗត្រូវបានអានដោយអ្នកនិយាយបួននាក់ផ្សេងគ្នា ដូច្នេះការបែងចែកទិន្នន័យដោយចៃដន្យ នាំឲ្យប្រយោគតេស្តលេចធ្លាយចូលក្នុងទិន្នន័យហ្វឹកហាត់។ យើងកំណត់ការបែងចែកទិន្នន័យដែលដកចេញទាំងអ្នកនិយាយ និងប្រយោគទាំងអស់ដែលពួកគេបានអាន ពិធីការធ្វើបទដ្ឋានអត្ថបទខ្មែរដែលមានឯកសារច្បាស់លាស់ និងអត្រាកំហុសតួអក្សរ (CER) ដែលមិនគិតដកឃ្លា។ ដោយគ្មានការបណ្តុះបណ្តាលបន្ថែម (zero-shot) ម៉ូដែល Whisper ទាំងបីបរាជ័យលើភាសាខ្មែរ (CER ≥ 133%) ដោយវិលជុំលើតួអក្សរដដែលៗ ឬកំណត់ភាសាខុស ខណៈដែលម៉ូដែល CTC MMS-1B ជាមួយ adapter ខ្មែររបស់វា សម្រេចបាន CER 9.7% លើសំណុំតេស្តដែលដាច់ដោយឡែក។ ការបណ្តុះបណ្តាលបន្ថែមលើសំណុំរង 10 50 និង 100 ម៉ោង ដែលស្ថិតនៅក្នុងគ្នា កាត់បន្ថយ CER តេស្តសម្រាប់គ្រួសារម៉ូដែលទាំងពីរ៖ Whisper small ទទួលបានច្រើនជាងគេ ពី 19.4% នៅ 10 ម៉ោង មក 4.7% នៅ 100 ម៉ោង ដោយវ៉ាដាច់ MMS (5.2%)។ លើសំណុំតេស្ត FLEURS ក្រៅដែន ចំណាត់ថ្នាក់ត្រឡប់វិញ (MMS 15.0%, Whisper 24.5%) ដែលបង្ហាញថា សំណុំតេស្តពីទិន្នន័យតែមួយ បង្ហាញគុណភាពលើសពីការពិត។ ការចាប់ផ្តើម adapter របស់ MMS ពី adapter ខ្មែរដែល Meta បានចេញផ្សាយ ជំនួសឲ្យការចាប់ផ្តើមពីសូន្យ កាត់បន្ថយ CER ទាំងនៅ 10 និង 100 ម៉ោង ហើយផ្តល់ម៉ូដែលដែលរឹងមាំបំផុត (តេស្ត 4.62%, FLEURS 14.36% ទាបជាង MMS zero-shot)។ Whisper small ដែលហ្វឹកហាត់លើទិន្នន័យទាំង 872 ម៉ោង សម្រេចបាន 2.85% លើសំណុំតេស្ត ប៉ុន្តែ 18.61% លើ FLEURS ហើយត្រឹមត្រូវជាង 34% លើអ្នកនិយាយដែលវាធ្លាប់ឮក្នុងពេលហ្វឹកហាត់ ធៀបនឹងអ្នកនិយាយថ្មី ដូច្នេះការរក្សាអ្នកនិយាយសម្រាប់តេស្តឲ្យដាច់ដោយឡែក គឺចាំបាច់សម្រាប់ការប៉ាន់ស្មានដោយយុត្តិធម៌។ នៅពេលវាយតម្លៃតាមពិធីការដដែល ម៉ូដែលសហគមន៍ថ្មីមួយ ដែលហ្វឹកហាត់លើទិន្នន័យប្រហែល 1,570 ម៉ោង សម្រេចបាន 11.37% លើ FLEURS ហើយមួយភាគបីនៃអត្ថបទយោងរបស់ FLEURS មានពាក្យអង់គ្លេសជាអក្សរឡាតាំង ដែលប្តូរពិន្ទុរបស់ម៉ូដែលនីមួយៗច្រើនពិន្ទុ។"
+ },
+ {
+  "en": "1. Introduction",
+  "km": "1. សេចក្តីផ្តើម"
+ },
+ {
+  "en": "Large multilingual speech models such as Whisper [1] and MMS [3] cover Khmer, but their out-of-the-box accuracy on Khmer is poor. A 2026 study reports 103.19% CER for zero-shot Whisper-large-v3 on FLEURS Khmer and 25.99% after full fine-tuning [5]; on SEA-SpeechBench, even commercial speech models reach 13–30% CER [6]. Khmer is written without spaces between words, so word error rate depends on a segmentation choice, and CER is the more reliable metric.",
+  "km": "ម៉ូដែលសំឡេងពហុភាសាធំៗ ដូចជា Whisper [1] និង MMS [3] គាំទ្រភាសាខ្មែរ ប៉ុន្តែភាពត្រឹមត្រូវដោយមិនទាន់កែសម្រួលរបស់វាលើភាសាខ្មែរ នៅខ្សោយ។ ការសិក្សាមួយនៅឆ្នាំ 2026 រាយការណ៍ CER 103.19% សម្រាប់ Whisper-large-v3 zero-shot លើ FLEURS ខ្មែរ និង 25.99% បន្ទាប់ពីការបណ្តុះបណ្តាលបន្ថែមពេញលេញ [5]។ លើ SEA-SpeechBench សូម្បីតែម៉ូដែលសំឡេងពាណិជ្ជកម្ម ក៏មាន CER 13–30% ដែរ [6]។ ភាសាខ្មែរសរសេរដោយគ្មានដកឃ្លារវាងពាក្យ ដូច្នេះអត្រាកំហុសពាក្យ (WER) អាស្រ័យលើវិធីកាត់ពាក្យ ហើយ CER ជារង្វាស់ដែលគួរឲ្យទុកចិត្តជាង។"
+ },
+ {
+  "en": "A large Khmer corpus is now openly available [10], and community models have already been fine-tuned on it [11]. What is missing is a controlled, reproducible study: reported numbers use different test sets and normalization, and none that we found guards against the sentence leakage this corpus makes easy. This paper contributes:",
+  "km": "ឥឡូវនេះ មានសំណុំទិន្នន័យសំឡេងខ្មែរធំមួយ ដែលអាចប្រើបានដោយបើកចំហ [10] ហើយម៉ូដែលសហគមន៍ត្រូវបានបណ្តុះបណ្តាលបន្ថែមលើវារួចហើយ [11]។ អ្វីដែលនៅខ្វះ គឺការសិក្សាដែលមានការគ្រប់គ្រង និងអាចធ្វើឡើងវិញបាន៖ លេខដែលបានរាយការណ៍ ប្រើសំណុំតេស្ត និងការធ្វើបទដ្ឋានខុសៗគ្នា ហើយគ្មានការសិក្សាណាមួយដែលយើងរកឃើញ ការពារការលេចធ្លាយប្រយោគ ដែលសំណុំទិន្នន័យនេះងាយបង្កឡើងនោះទេ។ ឯកសារនេះរួមចំណែក៖"
+ },
+ {
+  "en": "A full-corpus audit of the Digital Divide Data Khmer dataset that corrects several figures on its dataset card (Section 3).",
+  "km": "ការត្រួតពិនិត្យទាំងស្រុងលើសំណុំទិន្នន័យខ្មែររបស់ Digital Divide Data ដែលកែតម្រូវតួលេខជាច្រើននៅលើកាតពិពណ៌នាទិន្នន័យរបស់វា (ផ្នែកទី 3)។"
+ },
+ {
+  "en": "A split protocol that holds out both test speakers and every sentence they read, with automatic leakage checks (Section 4.1).",
+  "km": "ពិធីការបែងចែកទិន្នន័យ ដែលដកចេញទាំងអ្នកនិយាយសម្រាប់តេស្ត និងប្រយោគទាំងអស់ដែលពួកគេបានអាន ជាមួយការត្រួតពិនិត្យការលេចធ្លាយដោយស្វ័យប្រវត្តិ (ផ្នែកទី 4.1)។"
+ },
+ {
+  "en": "A Khmer text normalization protocol derived from the character inventory of all 112,516 sentences (Section 4.2).",
+  "km": "ពិធីការធ្វើបទដ្ឋានអត្ថបទខ្មែរ ដែលទាញចេញពីបញ្ជីតួអក្សរនៃប្រយោគទាំង 112,516 (ផ្នែកទី 4.2)។"
+ },
+ {
+  "en": "Zero-shot baselines for two model families, Whisper (encoder-decoder) and MMS (CTC), including a diagnosis of Whisper's failure mode (Section 5).",
+  "km": "លទ្ធផលមូលដ្ឋាន zero-shot សម្រាប់គ្រួសារម៉ូដែលពីរ គឺ Whisper (encoder-decoder) និង MMS (CTC) រួមទាំងការវិភាគរកមូលហេតុនៃការបរាជ័យរបស់ Whisper (ផ្នែកទី 5)។"
+ },
+ {
+  "en": "A controlled data-scaling study (10, 50, 100 h) for both families, evaluated in and out of domain (Section 6).",
+  "km": "ការសិក្សាដែលមានការគ្រប់គ្រងលើការពង្រីកទំហំទិន្នន័យ (10, 50, 100 ម៉ោង) សម្រាប់គ្រួសារម៉ូដែលទាំងពីរ ដែលវាយតម្លៃទាំងក្នុងដែន និងក្រៅដែន (ផ្នែកទី 6)។"
+ },
+ {
+  "en": "A Khmer-specific strategy, initialising the MMS adapter from the released Khmer adapter, tested at two data sizes and two seeds with paired significance tests (Section 7).",
+  "km": "យុទ្ធសាស្ត្រជាក់លាក់សម្រាប់ភាសាខ្មែរ គឺការចាប់ផ្តើម adapter របស់ MMS ពី adapter ខ្មែរដែលបានចេញផ្សាយ ដែលសាកល្បងលើទំហំទិន្នន័យពីរ និង seed ពីរ ជាមួយការធ្វើតេស្តសារៈសំខាន់ជាគូ (ផ្នែកទី 7)។"
+ },
+ {
+  "en": "A full-data model and a seen- versus unseen-speaker comparison showing how much a random split would overstate accuracy (Section 8).",
+  "km": "ម៉ូដែលដែលប្រើទិន្នន័យពេញ និងការប្រៀបធៀបអ្នកនិយាយដែលធ្លាប់ឮ និងមិនធ្លាប់ឮ ដែលបង្ហាញថា ការបែងចែកដោយចៃដន្យ នឹងបង្ហាញភាពត្រឹមត្រូវលើសពីការពិតប៉ុណ្ណា (ផ្នែកទី 8)។"
+ },
+ {
+  "en": "An error analysis showing that the most frequent errors are spelling variants the corpus itself mixes, and that digits, Latin words and long transcripts are the weakest points (Section 9).",
+  "km": "ការវិភាគកំហុស ដែលបង្ហាញថា កំហុសញឹកញាប់បំផុត គឺការសរសេរអក្ខរាវិរុទ្ធពីររបៀប ដែលសំណុំទិន្នន័យខ្លួនឯងប្រើលាយឡំគ្នា ហើយលេខ ពាក្យឡាតាំង និងអត្ថបទវែងៗ ជាចំណុចខ្សោយបំផុត (ផ្នែកទី 9)។"
+ },
+ {
+  "en": "An independent, same-protocol comparison with a recent community model trained on about 1,570 h, and evidence that English words written in Latin letters move FLEURS Khmer scores by several points (Section 10).",
+  "km": "ការប្រៀបធៀបឯករាជ្យ តាមពិធីការដដែល ជាមួយម៉ូដែលសហគមន៍ថ្មីមួយ ដែលហ្វឹកហាត់លើទិន្នន័យប្រហែល 1,570 ម៉ោង និងភស្តុតាងថា ពាក្យអង់គ្លេសដែលសរសេរជាអក្សរឡាតាំង ប្តូរពិន្ទុ FLEURS ខ្មែរច្រើនពិន្ទុ (ផ្នែកទី 10)។"
+ },
+ {
+  "en": "2. Related Work",
+  "km": "2. ការងារពាក់ព័ន្ធ"
+ },
+ {
+  "en": "Early Khmer ASR built HMM-based broadcast-news recognizers and compared word and sub-word units because of the missing word boundaries [4]. Current work starts from multilingual pretrained models. Whisper is trained with weak supervision on about 680,000 hours of audio [1]; MMS covers 1,107 languages with language-specific adapters [3]; FLEURS provides about 12 hours per language for evaluation [2]. How many hours of a language a model saw in pre-training predicts whether self-supervised or weakly-supervised models adapt better [8].",
+  "km": "ប្រព័ន្ធ ASR ខ្មែរដំបូងៗ បានបង្កើតឧបករណ៍សម្គាល់ព័ត៌មានផ្សាយ ដោយផ្អែកលើ HMM ហើយបានប្រៀបធៀបឯកតាពាក្យ និងឯកតាតូចជាងពាក្យ ដោយសារគ្មានព្រំដែនពាក្យ [4]។ ការងារបច្ចុប្បន្ន ចាប់ផ្តើមពីម៉ូដែលពហុភាសាដែលបានបណ្តុះបណ្តាលជាមុន។ Whisper ត្រូវបានហ្វឹកហាត់ដោយការត្រួតពិនិត្យខ្សោយ (weak supervision) លើសំឡេងប្រហែល 680,000 ម៉ោង [1]។ MMS គាំទ្រ 1,107 ភាសា ជាមួយ adapter សម្រាប់ភាសានីមួយៗ [3]។ FLEURS ផ្តល់សំឡេងប្រហែល 12 ម៉ោងក្នុងមួយភាសា សម្រាប់ការវាយតម្លៃ [2]។ ចំនួនម៉ោងនៃភាសាមួយ ដែលម៉ូដែលបានឮក្នុងពេលបណ្តុះបណ្តាលជាមុន ព្យាករថា តើម៉ូដែលបែប self-supervised ឬ weakly-supervised សម្របខ្លួនបានល្អជាង [8]។"
+ },
+ {
+  "en": "For Khmer specifically, BuzzASR fine-tunes Whisper-large-v3 per language [5], and community model cards report 22.8% FLEURS CER for a Whisper-base model trained partly on the corpus we use [11] and 12.03% for an Omnilingual CTC model [12]. These numbers come from different test sets and normalization and are not directly comparable. A controlled Whisper fine-tuning study for Assamese [7] is the closest methodological template. We found no controlled study of modern pretrained models fine-tuned on Khmer.",
+  "km": "សម្រាប់ភាសាខ្មែរជាពិសេស BuzzASR បណ្តុះបណ្តាលបន្ថែម Whisper-large-v3 សម្រាប់ភាសានីមួយៗ [5] ហើយកាតពិពណ៌នាម៉ូដែលសហគមន៍ រាយការណ៍ CER 22.8% លើ FLEURS សម្រាប់ម៉ូដែល Whisper-base ដែលហ្វឹកហាត់មួយផ្នែកលើសំណុំទិន្នន័យដែលយើងប្រើ [11] និង 12.03% សម្រាប់ម៉ូដែល CTC Omnilingual [12]។ លេខទាំងនេះមកពីសំណុំតេស្ត និងការធ្វើបទដ្ឋានខុសៗគ្នា ហើយមិនអាចប្រៀបធៀបគ្នាដោយផ្ទាល់បានទេ។ ការសិក្សាដែលមានការគ្រប់គ្រងលើការបណ្តុះបណ្តាលបន្ថែម Whisper សម្រាប់ភាសាអាសាម [7] ជាគំរូវិធីសាស្ត្រដែលជិតបំផុត។ យើងមិនបានរកឃើញការសិក្សាដែលមានការគ្រប់គ្រង លើម៉ូដែលទំនើបដែលបានបណ្តុះបណ្តាលជាមុន និងបណ្តុះបណ្តាលបន្ថែមលើភាសាខ្មែរនោះទេ។"
+ },
+ {
+  "en": "Since mid-2026, larger Khmer models have appeared as model cards: a Qwen3-ASR fine-tune trained on about 700 h of the corpus we use [15], and models trained on about 1,570 h from several sources, including all or nearly all of that corpus [14, 16]. Because they train on the corpus without a speaker- and sentence-disjoint split, a test set drawn from it cannot rank them fairly; we compare against one of them on FLEURS (Section 10).",
+  "km": "ចាប់តាំងពីពាក់កណ្តាលឆ្នាំ 2026 ម៉ូដែលខ្មែរធំៗជាងមុន បានលេចចេញជាកាតពិពណ៌នាម៉ូដែល៖ Qwen3-ASR ដែលបណ្តុះបណ្តាលបន្ថែមលើប្រហែល 700 ម៉ោង នៃសំណុំទិន្នន័យដែលយើងប្រើ [15] និងម៉ូដែលដែលហ្វឹកហាត់លើប្រហែល 1,570 ម៉ោង ពីប្រភពច្រើន រួមទាំងសំណុំទិន្នន័យនោះទាំងស្រុង ឬស្ទើរតែទាំងស្រុង [14, 16]។ ដោយសារពួកវាហ្វឹកហាត់លើសំណុំទិន្នន័យនោះ ដោយគ្មានការបែងចែកដែលដាច់ទាំងអ្នកនិយាយ និងប្រយោគ សំណុំតេស្តដែលដកចេញពីវា មិនអាចចាត់ថ្នាក់ពួកវាដោយយុត្តិធម៌បានទេ។ យើងប្រៀបធៀបជាមួយម៉ូដែលមួយក្នុងចំណោមនោះ លើ FLEURS (ផ្នែកទី 10)។"
+ },
+ {
+  "en": "3. Dataset and Audit",
+  "km": "3. សំណុំទិន្នន័យ និងការត្រួតពិនិត្យ"
+ },
+ {
+  "en": "We use the Khmer ASR Cultural Dataset [10] (CC BY-SA 4.0) at a pinned revision. Because its dataset card is internally inconsistent, we audited all 4,447 parquet files by reading only their metadata columns, without downloading the audio. Table 1 compares the card with the audit.",
+  "km": "យើងប្រើ Khmer ASR Cultural Dataset [10] (CC BY-SA 4.0) នៅកំណែដែលបានកំណត់ជាក់លាក់។ ដោយសារកាតពិពណ៌នាទិន្នន័យរបស់វា មិនស៊ីសង្វាក់គ្នាក្នុងខ្លួនឯង យើងបានត្រួតពិនិត្យឯកសារ parquet ទាំង 4,447 ដោយអានតែជួរឈរ metadata ប៉ុណ្ណោះ ដោយមិនទាញយកសំឡេង។ តារាងទី 1 ប្រៀបធៀបកាតពិពណ៌នា ជាមួយលទ្ធផលត្រួតពិនិត្យ។"
+ },
+ {
+  "en": "Table 1. Dataset card versus our full-corpus audit.",
+  "km": "តារាងទី 1. កាតពិពណ៌នាទិន្នន័យ ធៀបនឹងការត្រួតពិនិត្យទាំងស្រុងរបស់យើង។"
+ },
+ {
+  "en": "Clips have a median length of 8.06 s (5th–95th percentile 4.5–14.4 s). The key finding is that 112,487 of 112,516 sentences are read by exactly four different speakers, in groups of two female and two male readers. Speaker hours are also highly unbalanced (Figure 1): the three largest speakers hold 61% of the audio, while three speakers have only 16 clips each. Finally, one upload batch (71 files named *-of-00724) is stored at 48000 Hz although the dataset declares 16 kHz. Pipelines that decode the raw audio bytes without resampling feed these clips to a model at the wrong speed; we found this through near-total recognition failure on exactly these clips and resample all audio to 16 kHz.",
+  "km": "ឃ្លានីមួយៗ មានរយៈពេលមធ្យម (median) 8.06 វិនាទី (ភាគរយទី 5–95: 4.5–14.4 វិនាទី)។ ការរកឃើញសំខាន់គឺ ប្រយោគ 112,487 ក្នុងចំណោម 112,516 ត្រូវបានអានដោយអ្នកនិយាយបួននាក់ផ្សេងគ្នាពិតប្រាកដ ជាក្រុមស្រីពីរនាក់ និងប្រុសពីរនាក់។ ចំនួនម៉ោងក្នុងមួយអ្នកនិយាយ ក៏មិនស្មើគ្នាខ្លាំងដែរ (រូបភាពទី 1)៖ អ្នកនិយាយធំបំផុតបីនាក់ កាន់កាប់ 61% នៃសំឡេង ខណៈដែលអ្នកនិយាយបីនាក់ មានតែ 16 ឃ្លាម្នាក់ប៉ុណ្ណោះ។ ជាចុងក្រោយ ការបញ្ចូលមួយក្រុម (ឯកសារ 71 ដែលមានឈ្មោះ *-of-00724) ត្រូវបានរក្សាទុកនៅ 48000 Hz ទោះបីសំណុំទិន្នន័យប្រកាសថា 16 kHz ក៏ដោយ។ ប្រព័ន្ធដែលបកស្រាយបៃសំឡេងដើមដោយមិនប្តូរអត្រាគំរូ (resample) នឹងបញ្ចូលឃ្លាទាំងនេះទៅម៉ូដែលក្នុងល្បឿនខុស។ យើងរកឃើញបញ្ហានេះ តាមរយៈការសម្គាល់បរាជ័យស្ទើរតែទាំងស្រុង លើឃ្លាទាំងនេះពិតប្រាកដ ហើយបានប្តូរអត្រាគំរូសំឡេងទាំងអស់មក 16 kHz។"
+ },
+ {
+  "en": "Figure 1. Hours of audio per speaker (log scale) and each speaker's role in the split. speaker m-adt4-0002 is not used because every sentence this speaker read was also read by a test speaker.",
+  "km": "រូបភាពទី 1. ចំនួនម៉ោងសំឡេងក្នុងមួយអ្នកនិយាយ (មាត្រដ្ឋាន log) និងតួនាទីរបស់អ្នកនិយាយនីមួយៗក្នុងការបែងចែក។ អ្នកនិយាយ m-adt4-0002 មិនត្រូវបានប្រើទេ ព្រោះប្រយោគទាំងអស់ដែលអ្នកនិយាយនេះបានអាន ក៏ត្រូវបានអានដោយអ្នកនិយាយសម្រាប់តេស្តដែរ។"
+ },
+ {
+  "en": "4. Methodology",
+  "km": "4. វិធីសាស្ត្រ"
+ },
+ {
+  "en": "4.1 Leakage-free split",
+  "km": "4.1 ការបែងចែកទិន្នន័យដោយគ្មានការលេចធ្លាយ"
+ },
+ {
+  "en": "Because each sentence is read four times, holding out speakers alone would still put test sentences into training. Our rule: test speakers never appear in training, and no sentence read by a test speaker appears in training. Training speakers' readings of those sentences form a second evaluation set of unseen sentences from known speakers. Validation holds out whole sentences for checkpoint selection. We compared four choices of test speakers and chose option D (two female and two male speakers aged 23–60), which keeps 872.0 h for training. We drop 673 clips with a missing duration, under 0.5 s, or over 30 s. Leakage checks run on every build. As a side effect, speaker m-adt4-0002 (5.95 h) drops out of training, because every sentence this speaker read was shared with a test speaker.",
+  "km": "ដោយសារប្រយោគនីមួយៗត្រូវបានអានបួនដង ការដកចេញតែអ្នកនិយាយ នឹងនៅតែដាក់ប្រយោគតេស្តចូលក្នុងទិន្នន័យហ្វឹកហាត់។ ច្បាប់របស់យើង៖ អ្នកនិយាយសម្រាប់តេស្ត មិនដែលលេចឡើងក្នុងទិន្នន័យហ្វឹកហាត់ ហើយគ្មានប្រយោគណាដែលអានដោយអ្នកនិយាយសម្រាប់តេស្ត លេចឡើងក្នុងទិន្នន័យហ្វឹកហាត់ឡើយ។ ការអានប្រយោគទាំងនោះដោយអ្នកនិយាយហ្វឹកហាត់ បង្កើតបានជាសំណុំវាយតម្លៃទីពីរ នៃប្រយោគដែលមិនធ្លាប់ឃើញ ពីអ្នកនិយាយដែលធ្លាប់ស្គាល់។ សំណុំផ្ទៀងផ្ទាត់ (validation) ដកចេញប្រយោគទាំងមូល សម្រាប់ជ្រើសរើស checkpoint។ យើងបានប្រៀបធៀបជម្រើសអ្នកនិយាយសម្រាប់តេស្តបួនបែប ហើយជ្រើសរើសជម្រើស D (អ្នកនិយាយស្រីពីរនាក់ និងប្រុសពីរនាក់ អាយុ 23–60 ឆ្នាំ) ដែលរក្សាទុក 872.0 ម៉ោង សម្រាប់ការហ្វឹកហាត់។ យើងដកចេញ 673 ឃ្លា ដែលខ្វះរយៈពេល ខ្លីជាង 0.5 វិនាទី ឬវែងជាង 30 វិនាទី។ ការត្រួតពិនិត្យការលេចធ្លាយ ដំណើរការរាល់ពេលបង្កើតការបែងចែក។ ជាផលបន្ទាប់បន្សំ អ្នកនិយាយ m-adt4-0002 (5.95 ម៉ោង) ត្រូវដកចេញពីការហ្វឹកហាត់ ព្រោះប្រយោគទាំងអស់ដែលអ្នកនិយាយនេះបានអាន ត្រូវបានចែករំលែកជាមួយអ្នកនិយាយសម្រាប់តេស្ត។"
+ },
+ {
+  "en": "Table 2. Splits (option D, seed 42).",
+  "km": "តារាងទី 2. ការបែងចែកទិន្នន័យ (ជម្រើស D, seed 42)។"
+ },
+ {
+  "en": "4.2 Text normalization",
+  "km": "4.2 ការធ្វើបទដ្ឋានអត្ថបទ"
+ },
+ {
+  "en": "We derived the rules from the inventory of all 190 distinct characters in the transcripts (Table 3). The same function normalizes training targets and both sides of every score. Primary CER also removes all spaces, because Khmer word spacing is optional and inconsistent; we report a space-sensitive CER as a secondary metric.",
+  "km": "យើងទាញច្បាប់ចេញពីបញ្ជីតួអក្សរខុសៗគ្នាទាំង 190 ក្នុងអត្ថបទប្រតិចារិក (តារាងទី 3)។ អនុគមន៍ដដែល ធ្វើបទដ្ឋានលើគោលដៅហ្វឹកហាត់ និងលើភាគីទាំងពីរ នៃការវាយពិន្ទុនីមួយៗ។ CER ចម្បងក៏ដកដកឃ្លាទាំងអស់ចេញដែរ ព្រោះការដកឃ្លាក្នុងភាសាខ្មែរ ជាជម្រើស និងមិនស៊ីសង្វាក់គ្នា។ យើងរាយការណ៍ CER ដែលគិតដកឃ្លា ជារង្វាស់បន្ទាប់បន្សំ។"
+ },
+ {
+  "en": "Table 3. Normalization rules and the sentences they affect.",
+  "km": "តារាងទី 3. ច្បាប់ធ្វើបទដ្ឋាន និងប្រយោគដែលរងផលប៉ះពាល់។"
+ },
+ {
+  "en": "4.3 Models and setup",
+  "km": "4.3 ម៉ូដែល និងការរៀបចំ"
+ },
+ {
+  "en": "We evaluate two families without fine-tuning (M0): Whisper small, medium and large-v3-turbo, forced to transcribe Khmer, and MMS-1B-all with its Khmer adapter. All model revisions are pinned. Inference uses greedy decoding in fp16 on NVIDIA GeForce RTX 4060 Laptop GPU (8 GB). Whisper's zero-shot decoding repeats until the 440-token limit, which would take about 16 GPU-hours on the full test set; we therefore evaluate Whisper on a seeded sample of 100 test clips per speaker (400 clips) and MMS on the full test set. We report 95% bootstrap confidence intervals (1,000 resamples of clips).",
+  "km": "យើងវាយតម្លៃគ្រួសារម៉ូដែលពីរ ដោយគ្មានការបណ្តុះបណ្តាលបន្ថែម (M0)៖ Whisper small, medium និង large-v3-turbo ដែលបង្ខំឲ្យសរសេរជាភាសាខ្មែរ និង MMS-1B-all ជាមួយ adapter ខ្មែររបស់វា។ កំណែម៉ូដែលទាំងអស់ត្រូវបានកំណត់ជាក់លាក់។ ការសម្គាល់ប្រើការបកស្រាយបែប greedy ក្នុង fp16 លើ NVIDIA GeForce RTX 4060 Laptop GPU (8 GB)។ ការបកស្រាយ zero-shot របស់ Whisper និយាយដដែលៗរហូតដល់ដែនកំណត់ 440 token ដែលនឹងត្រូវការប្រហែល 16 ម៉ោង GPU លើសំណុំតេស្តពេញ។ ដូច្នេះ យើងវាយតម្លៃ Whisper លើគំរូ 100 ឃ្លាតេស្តក្នុងមួយអ្នកនិយាយ (400 ឃ្លា) ដែលជ្រើសរើសដោយ seed ថេរ និងវាយតម្លៃ MMS លើសំណុំតេស្តពេញ។ យើងរាយការណ៍ចន្លោះទំនុកចិត្ត bootstrap 95% (ការយកគំរូឡើងវិញ 1,000 ដងលើឃ្លា)។"
+ },
+ {
+  "en": "4.4 Fine-tuning setup",
+  "km": "4.4 ការរៀបចំការបណ្តុះបណ្តាលបន្ថែម"
+ },
+ {
+  "en": "Whisper small is fully fine-tuned (learning rate 1e-5). For MMS-1B the base model is frozen and a new Khmer adapter and output layer are trained (learning rate 1e-3) on a character vocabulary built from the training text, which restores the digits the released adapter lacks. Training subsets of 10, 50 and 100 h are drawn by whole files with a fixed seed and are nested (10 h ⊂ 50 h ⊂ 100 h). Every run trains for 3.5 passes over its subset with batch size 16 and 100 warm-up steps, so only the amount of data changes. Checkpoints are selected on validation (unseen sentences); Whisper transcripts longer than its 448-token decoder limit are excluded from training (about 1%). Training ran on one NVIDIA A40 (48 GB) at RunPod; test-set and FLEURS scores use the same evaluation code as the zero-shot baselines.",
+  "km": "Whisper small ត្រូវបានបណ្តុះបណ្តាលបន្ថែមពេញលេញ (អត្រារៀន 1e-5)។ សម្រាប់ MMS-1B ម៉ូដែលមូលដ្ឋានត្រូវបានបង្កក ហើយ adapter ខ្មែរថ្មី និងស្រទាប់លទ្ធផល ត្រូវបានហ្វឹកហាត់ (អត្រារៀន 1e-3) លើវាក្យសព្ទតួអក្សរ ដែលបង្កើតពីអត្ថបទហ្វឹកហាត់ ដែលស្តារលេខដែល adapter ចេញផ្សាយខ្វះ។ សំណុំរងហ្វឹកហាត់ 10, 50 និង 100 ម៉ោង ត្រូវបានដកតាមឯកសារទាំងមូល ដោយ seed ថេរ ហើយស្ថិតនៅក្នុងគ្នា (10 ម៉ោង ⊂ 50 ម៉ោង ⊂ 100 ម៉ោង)។ ការហ្វឹកហាត់នីមួយៗ ឆ្លងកាត់សំណុំរងរបស់វា 3.5 ដង ជាមួយ batch size 16 និង 100 ជំហាន warm-up ដូច្នេះមានតែបរិមាណទិន្នន័យប៉ុណ្ណោះដែលផ្លាស់ប្តូរ។ Checkpoint ត្រូវបានជ្រើសរើសលើសំណុំផ្ទៀងផ្ទាត់ (ប្រយោគមិនធ្លាប់ឃើញ)។ អត្ថបទប្រតិចារិកដែលវែងជាងដែនកំណត់ decoder 448 token របស់ Whisper ត្រូវបានដកចេញពីការហ្វឹកហាត់ (ប្រហែល 1%)។ ការហ្វឹកហាត់ដំណើរការលើ NVIDIA A40 (48 GB) មួយ នៅ RunPod។ ពិន្ទុលើសំណុំតេស្ត និង FLEURS ប្រើកូដវាយតម្លៃដដែលនឹងលទ្ធផលមូលដ្ឋាន zero-shot។"
+ },
+ {
+  "en": "M2 changes only the initialisation of the MMS adapter: its 288 adapter tensors are copied from the released Khmer adapter, and each output-layer row for a character the released vocabulary also contains is copied too (105 of 111 at 10 h, 110 of 116 at 100 h); the remaining six (the word delimiter, è and the digits ៤ ៦ ៨ ៩) start new. Before any training this model already scores 10.07% CER on 40 validation clips, against 249.71% for a new head. The 10 h runs of both MMS variants are repeated with a second training seed on the same data. The final Whisper model trains on the whole training split for one pass (24,000 steps); it is reported separately from the 3.5-pass scaling runs. Besides the test set and FLEURS, every model is scored on the seen-speaker set (Table 2): new sentences read by training speakers.",
+  "km": "M2 ផ្លាស់ប្តូរតែការចាប់ផ្តើមរបស់ adapter MMS ប៉ុណ្ណោះ៖ tensor adapter ទាំង 288 ត្រូវបានចម្លងពី adapter ខ្មែរដែលបានចេញផ្សាយ ហើយជួរនីមួយៗនៃស្រទាប់លទ្ធផល សម្រាប់តួអក្សរដែលវាក្យសព្ទចេញផ្សាយក៏មានដែរ ក៏ត្រូវបានចម្លងផងដែរ (105 ក្នុងចំណោម 111 នៅ 10 ម៉ោង, 110 ក្នុងចំណោម 116 នៅ 100 ម៉ោង)។ ប្រាំមួយដែលនៅសល់ (សញ្ញាបំបែកពាក្យ, è និងលេខ ៤ ៦ ៨ ៩) ចាប់ផ្តើមថ្មី។ មុនពេលហ្វឹកហាត់ ម៉ូដែលនេះមាន CER 10.07% រួចទៅហើយ លើឃ្លាផ្ទៀងផ្ទាត់ 40 ធៀបនឹង 249.71% សម្រាប់ស្រទាប់លទ្ធផលថ្មី។ ការហ្វឹកហាត់ 10 ម៉ោង នៃ MMS ទាំងពីរបែប ត្រូវបានធ្វើឡើងវិញជាមួយ seed ហ្វឹកហាត់ទីពីរ លើទិន្នន័យដដែល។ ម៉ូដែល Whisper ចុងក្រោយ ហ្វឹកហាត់លើទិន្នន័យហ្វឹកហាត់ទាំងមូលមួយជុំ (24,000 ជំហាន) ហើយត្រូវបានរាយការណ៍ដាច់ដោយឡែកពីការហ្វឹកហាត់ពង្រីកទំហំ 3.5 ជុំ។ ក្រៅពីសំណុំតេស្ត និង FLEURS ម៉ូដែលនីមួយៗត្រូវបានវាយពិន្ទុលើសំណុំអ្នកនិយាយធ្លាប់ឮ (តារាងទី 2)៖ ប្រយោគថ្មីដែលអានដោយអ្នកនិយាយហ្វឹកហាត់។"
+ },
+ {
+  "en": "5. Zero-Shot Results (M0)",
+  "km": "5. លទ្ធផល Zero-Shot (M0)"
+ },
+ {
+  "en": "Table 4. Zero-shot results on the test set (unseen speakers and sentences). CER ignores spaces; brackets give the 95% bootstrap interval.",
+  "km": "តារាងទី 4. លទ្ធផល zero-shot លើសំណុំតេស្ត (អ្នកនិយាយ និងប្រយោគមិនធ្លាប់ឃើញ)។ CER មិនគិតដកឃ្លា។ វង់ក្រចកបង្ហាញចន្លោះ bootstrap 95%។"
+ },
+ {
+  "en": "MMS-1B-all reaches 9.7% CER on the full test set (3,712 clips, 10.0 h). Its errors are mostly substitutions (5.0%) and deletions (2.9%), with 1.8% insertions. It runs at a real-time factor of 0.007. Per test speaker, CER ranges from 7.2% to 12.9%. Part of its error is structural: the released Khmer adapter's vocabulary has no symbol for the Khmer digits ៤, ៦, ៨ and ៩, so it can never output them.",
+  "km": "MMS-1B-all សម្រេចបាន CER 9.7% លើសំណុំតេស្តពេញ (3,712 ឃ្លា, 10.0 ម៉ោង)។ កំហុសរបស់វា ភាគច្រើនជាការជំនួស (5.0%) និងការលុប (2.9%) ជាមួយការបញ្ចូល 1.8%។ វាដំណើរការក្នុងកត្តាពេលវេលាពិត (RTF) 0.007។ តាមអ្នកនិយាយតេស្តនីមួយៗ CER មានចន្លោះពី 7.2% ដល់ 12.9%។ កំហុសមួយផ្នែកជាបញ្ហារចនាសម្ព័ន្ធ៖ វាក្យសព្ទរបស់ adapter ខ្មែរដែលបានចេញផ្សាយ គ្មាននិមិត្តសញ្ញាសម្រាប់លេខខ្មែរ ៤, ៦, ៨ និង ៩ ទេ ដូច្នេះវាមិនអាចសរសេរលេខទាំងនេះបានឡើយ។"
+ },
+ {
+  "en": "All Whisper models exceed 100% CER, with 1,087 of 1,200 evaluated clips above 100%: decoding locks onto a repeated character until the token limit. This agrees with the 103.19% zero-shot CER reported for Whisper-large-v3 on FLEURS Khmer [5]. To find the cause, we ran 40 test clips (10 per speaker) through each Whisper model twice more (Table 5).",
+  "km": "ម៉ូដែល Whisper ទាំងអស់មាន CER លើស 100% ដោយឃ្លា 1,087 ក្នុងចំណោម 1,200 ដែលបានវាយតម្លៃ លើស 100%៖ ការបកស្រាយជាប់គាំងលើតួអក្សរដដែលៗ រហូតដល់ដែនកំណត់ token។ នេះស្របនឹង CER zero-shot 103.19% ដែលបានរាយការណ៍សម្រាប់ Whisper-large-v3 លើ FLEURS ខ្មែរ [5]។ ដើម្បីរកមូលហេតុ យើងដំណើរការឃ្លាតេស្ត 40 (10 ក្នុងមួយអ្នកនិយាយ) តាមម៉ូដែល Whisper នីមួយៗពីរដងបន្ថែម (តារាងទី 5)។"
+ },
+ {
+  "en": "Table 5. Whisper diagnostics on 40 test clips: language detected when the language is not forced, and whether fp16 and fp32 decoding agree.",
+  "km": "តារាងទី 5. ការវិភាគ Whisper លើឃ្លាតេស្ត 40៖ ភាសាដែលកំណត់បាន នៅពេលមិនបង្ខំភាសា និងថាតើការបកស្រាយ fp16 និង fp32 ដូចគ្នាឬអត់។"
+ },
+ {
+  "en": "Numerical precision is not the cause: fp16 and fp32 decoding agree on almost every clip. Language identification separates the models: Whisper small and Whisper medium recognize the audio as Khmer yet still collapse into repetition when transcribing it, while Whisper large-v3-turbo mostly labels it as Vietnamese or Thai. Zero-shot Whisper therefore knows it hears Khmer but cannot write it, which is the gap fine-tuning has to close.",
+  "km": "ភាពជាក់លាក់នៃលេខ មិនមែនជាមូលហេតុទេ៖ ការបកស្រាយ fp16 និង fp32 ដូចគ្នាស្ទើរតែគ្រប់ឃ្លា។ ការកំណត់ភាសា បែងចែកម៉ូដែល៖ Whisper small និង Whisper medium ស្គាល់សំឡេងថាជាភាសាខ្មែរ ប៉ុន្តែនៅតែធ្លាក់ចូលក្នុងការនិយាយដដែលៗ នៅពេលសរសេរវា ខណៈដែល Whisper large-v3-turbo ភាគច្រើនកំណត់វាថាជាភាសាវៀតណាម ឬថៃ។ ដូច្នេះ Whisper zero-shot ដឹងថាវាកំពុងឮភាសាខ្មែរ ប៉ុន្តែមិនអាចសរសេរវាបាន ដែលជាគម្លាតដែលការបណ្តុះបណ្តាលបន្ថែមត្រូវបិទ។"
+ },
+ {
+  "en": "6. Fine-Tuning and Data Scaling (M1, S)",
+  "km": "6. ការបណ្តុះបណ្តាលបន្ថែម និងការពង្រីកទំហំទិន្នន័យ (M1, S)"
+ },
+ {
+  "en": "Table 6. Fine-tuned models: validation CER of the selected checkpoint, test CER with 95% bootstrap interval (all 3,712 clips), FLEURS CER (771 clips) and training time on one A40. Validation uses 1,288 clips for MMS and 300 for Whisper (decoding is slower).",
+  "km": "តារាងទី 6. ម៉ូដែលដែលបានបណ្តុះបណ្តាលបន្ថែម៖ CER ផ្ទៀងផ្ទាត់នៃ checkpoint ដែលបានជ្រើសរើស CER តេស្តជាមួយចន្លោះ bootstrap 95% (ឃ្លាទាំង 3,712) CER FLEURS (771 ឃ្លា) និងពេលវេលាហ្វឹកហាត់លើ A40 មួយ។ ការផ្ទៀងផ្ទាត់ប្រើ 1,288 ឃ្លាសម្រាប់ MMS និង 300 សម្រាប់ Whisper (ការបកស្រាយយឺតជាង)។"
+ },
+ {
+  "en": "Figure 2. CER against training hours (log scale). Solid lines: the scaling runs; dashed: MMS with the adapter started from the released Khmer adapter (M2, Section 7); open diamond: Whisper small trained once on all 872 h (Section 8); dotted: zero-shot MMS. Zero-shot Whisper (> 100%) is off the chart.",
+  "km": "រូបភាពទី 2. CER ធៀបនឹងម៉ោងហ្វឹកហាត់ (មាត្រដ្ឋាន log)។ បន្ទាត់ជាប់៖ ការហ្វឹកហាត់ពង្រីកទំហំ។ បន្ទាត់ដាច់ៗ៖ MMS ដែល adapter ចាប់ផ្តើមពី adapter ខ្មែរដែលបានចេញផ្សាយ (M2, ផ្នែកទី 7)។ ពេជ្របើកចំហ៖ Whisper small ដែលហ្វឹកហាត់មួយជុំលើទិន្នន័យទាំង 872 ម៉ោង (ផ្នែកទី 8)។ បន្ទាត់ចំណុចៗ៖ MMS zero-shot។ Whisper zero-shot (> 100%) នៅក្រៅក្រាហ្វ។"
+ },
+ {
+  "en": "In domain. Fine-tuning helps both families in domain. Whisper small goes from unusable zero-shot to 19.4% test CER with 10 h and 4.7% with 100 h. MMS starts from a strong zero-shot model (9.7%) and improves steadily to 5.2%. At 10 h MMS is clearly better; at 50 h MMS is still slightly but significantly better (Whisper 6.40%, MMS 6.20%; Whisper − MMS +0.20 points [+0.05, +0.34], paired); at 100 h Whisper is significantly better (-0.54 points [-0.71, -0.38]). Neither curve has flattened at 100 h.",
+  "km": "ក្នុងដែន។ ||ការបណ្តុះបណ្តាលបន្ថែម ជួយគ្រួសារម៉ូដែលទាំងពីរក្នុងដែន។ Whisper small ប្រែពីមិនអាចប្រើបានពេល zero-shot មកមាន CER តេស្ត 19.4% ជាមួយ 10 ម៉ោង និង 4.7% ជាមួយ 100 ម៉ោង។ MMS ចាប់ផ្តើមពីម៉ូដែល zero-shot ដែលខ្លាំងរួចហើយ (9.7%) ហើយប្រសើរឡើងជាលំដាប់ដល់ 5.2%។ នៅ 10 ម៉ោង MMS ល្អជាងច្បាស់។ នៅ 50 ម៉ោង MMS នៅតែល្អជាងបន្តិច ប៉ុន្តែមានសារៈសំខាន់ស្ថិតិ (Whisper 6.40%, MMS 6.20%; Whisper − MMS +0.20 ពិន្ទុ [+0.05, +0.34] ជាគូ)។ នៅ 100 ម៉ោង Whisper ល្អជាងគួរឲ្យកត់សម្គាល់ (-0.54 ពិន្ទុ [-0.71, -0.38])។ ខ្សែកោងទាំងពីរ មិនទាន់រាបស្មើនៅ 100 ម៉ោងនៅឡើយទេ។"
+ },
+ {
+  "en": "Out of domain. On FLEURS the picture changes. Fine-tuned MMS stays close to its zero-shot score (16.7%, 15.7%, 15.0% vs 15.5%): its new adapter, trained only on this corpus, first loses some of the generality of Meta's adapter and needs 100 h to recover it. Whisper improves most with data (51.3% → 24.5%) but stays far behind MMS. A model that wins on a same-corpus test set can therefore lose badly on other speech; out-of-domain evaluation is essential for Khmer.",
+  "km": "ក្រៅដែន។ ||លើ FLEURS រូបភាពផ្លាស់ប្តូរ។ MMS ដែលបានបណ្តុះបណ្តាលបន្ថែម នៅជិតពិន្ទុ zero-shot របស់វា (16.7%, 15.7%, 15.0% ធៀបនឹង 15.5%)៖ adapter ថ្មីរបស់វា ដែលហ្វឹកហាត់តែលើសំណុំទិន្នន័យនេះ ដំបូងបាត់បង់លក្ខណៈទូទៅមួយចំនួនរបស់ adapter Meta ហើយត្រូវការ 100 ម៉ោង ដើម្បីទាញវាមកវិញ។ Whisper ប្រសើរឡើងច្រើនជាងគេតាមទិន្នន័យ (51.3% → 24.5%) ប៉ុន្តែនៅតែឆ្ងាយពី MMS។ ដូច្នេះ ម៉ូដែលដែលឈ្នះលើសំណុំតេស្តពីទិន្នន័យតែមួយ អាចចាញ់ខ្លាំងលើសំឡេងប្រភេទផ្សេង។ ការវាយតម្លៃក្រៅដែន គឺចាំបាច់សម្រាប់ភាសាខ្មែរ។"
+ },
+ {
+  "en": "Cost. MMS trains only 2.3M adapter parameters but runs a 1B-parameter encoder, so each step is slower: training 100 h took 464 min for MMS versus 113 min for Whisper small on the same GPU. Training all 6 scaling runs cost 9.44 USD of GPU time at 0.59 USD per hour; all 11 fine-tuning runs of this paper, including M2, the second seeds and the full-data model, cost 18.97 USD.",
+  "km": "ថ្លៃដើម។ ||MMS ហ្វឹកហាត់តែប៉ារ៉ាម៉ែត្រ adapter 2.3M ប៉ុណ្ណោះ ប៉ុន្តែដំណើរការ encoder ប៉ារ៉ាម៉ែត្រ 1B ដូច្នេះជំហាននីមួយៗយឺតជាង៖ ការហ្វឹកហាត់ 100 ម៉ោង ចំណាយ 464 នាទីសម្រាប់ MMS ធៀបនឹង 113 នាទីសម្រាប់ Whisper small លើ GPU ដដែល។ ការហ្វឹកហាត់ពង្រីកទំហំទាំង 6 ចំណាយ 9.44 ដុល្លារអាមេរិក សម្រាប់ពេលវេលា GPU ក្នុងតម្លៃ 0.59 ដុល្លារក្នុងមួយម៉ោង។ ការបណ្តុះបណ្តាលបន្ថែមទាំង 11 ក្នុងឯកសារនេះ រួមទាំង M2, seed ទីពីរ និងម៉ូដែលទិន្នន័យពេញ ចំណាយ 18.97 ដុល្លារអាមេរិក។"
+ },
+ {
+  "en": "7. Khmer-Specific Strategy: Adapter Initialisation (M2)",
+  "km": "7. យុទ្ធសាស្ត្រជាក់លាក់សម្រាប់ភាសាខ្មែរ៖ ការចាប់ផ្តើម Adapter (M2)"
+ },
+ {
+  "en": "Table 7. MMS-1B with a new adapter versus an adapter started from the released Khmer adapter, same data and steps. CER on the test set (unseen speakers), the seen-speaker set and FLEURS; differences in CER points with a paired bootstrap interval over the same clips.",
+  "km": "តារាងទី 7. MMS-1B ជាមួយ adapter ថ្មី ធៀបនឹង adapter ដែលចាប់ផ្តើមពី adapter ខ្មែរដែលបានចេញផ្សាយ លើទិន្នន័យ និងចំនួនជំហានដូចគ្នា។ CER លើសំណុំតេស្ត (អ្នកនិយាយមិនធ្លាប់ឮ) សំណុំអ្នកនិយាយធ្លាប់ឮ និង FLEURS។ ភាពខុសគ្នាជាពិន្ទុ CER ជាមួយចន្លោះ bootstrap ជាគូ លើឃ្លាដូចគ្នា។"
+ },
+ {
+  "en": "Starting from the released adapter is better at both sizes and on all three sets, at the same training cost. The gain shrinks with data (about one point at 10 h, 0.6 at 100 h) but does not vanish. Out of domain it removes the loss seen with a new adapter: at 100 h the M2 model scores 14.36% on FLEURS, 1.13 points [0.84, 1.39] below zero-shot MMS, the only fine-tuned model in this study that improves on it. A second training seed changes the 10 h results by at most 0.16 points (M2: 7.45% and 7.39% on the test set), far less than the M2 gain.",
+  "km": "ការចាប់ផ្តើមពី adapter ដែលបានចេញផ្សាយ ល្អជាងនៅទំហំទាំងពីរ និងលើសំណុំទាំងបី ក្នុងថ្លៃហ្វឹកហាត់ដូចគ្នា។ ការកើនឡើងនេះថយចុះតាមទិន្នន័យ (ប្រហែលមួយពិន្ទុនៅ 10 ម៉ោង, 0.6 នៅ 100 ម៉ោង) ប៉ុន្តែមិនបាត់ទាំងស្រុងទេ។ នៅក្រៅដែន វាលុបបំបាត់ការបាត់បង់ ដែលឃើញជាមួយ adapter ថ្មី៖ នៅ 100 ម៉ោង ម៉ូដែល M2 ទទួលបាន 14.36% លើ FLEURS ទាបជាង MMS zero-shot 1.13 ពិន្ទុ [0.84, 1.39] ហើយជាម៉ូដែលដែលបានបណ្តុះបណ្តាលបន្ថែមតែមួយគត់ក្នុងការសិក្សានេះ ដែលល្អជាងវា។ seed ហ្វឹកហាត់ទីពីរ ប្តូរលទ្ធផល 10 ម៉ោង យ៉ាងច្រើន 0.16 ពិន្ទុ (M2: 7.45% និង 7.39% លើសំណុំតេស្ត) តិចជាងការកើនឡើងរបស់ M2 ឆ្ងាយ។"
+ },
+ {
+  "en": "8. Full-Data Model and Speaker Familiarity",
+  "km": "8. ម៉ូដែលទិន្នន័យពេញ និងភាពធ្លាប់ស្គាល់អ្នកនិយាយ"
+ },
+ {
+  "en": "Table 8. Unseen versus seen speakers: CER on the test set (four held-out speakers) and on new sentences read by training speakers (1,891 clips), the relative change, and FLEURS. 73 seen-speaker clips are read by the speaker excluded from training; removing them changes no value by more than 0.05 points.",
+  "km": "តារាងទី 8. អ្នកនិយាយមិនធ្លាប់ឮ ធៀបនឹងធ្លាប់ឮ៖ CER លើសំណុំតេស្ត (អ្នកនិយាយដកចេញបួននាក់) និងលើប្រយោគថ្មីដែលអានដោយអ្នកនិយាយហ្វឹកហាត់ (1,891 ឃ្លា) ការផ្លាស់ប្តូរធៀប និង FLEURS។ ឃ្លា 73 ក្នុងសំណុំអ្នកនិយាយធ្លាប់ឮ ត្រូវបានអានដោយអ្នកនិយាយដែលដកចេញពីការហ្វឹកហាត់។ ការដកពួកវាចេញ មិនប្តូរតម្លៃណាមួយលើស 0.05 ពិន្ទុទេ។"
+ },
+ {
+  "en": "Full data. Whisper small trained once over all 872 h reaches 2.85% on the test set, 1.77 points below the best MMS model, but 18.61% on FLEURS, 4.25 points above it, despite almost nine times more training data. Its validation CER was still falling when the pass ended (1.26%).",
+  "km": "ទិន្នន័យពេញ។ ||Whisper small ដែលហ្វឹកហាត់មួយជុំលើទិន្នន័យទាំង 872 ម៉ោង សម្រេចបាន 2.85% លើសំណុំតេស្ត ទាបជាងម៉ូដែល MMS ល្អបំផុត 1.77 ពិន្ទុ ប៉ុន្តែ 18.61% លើ FLEURS ខ្ពស់ជាងវា 4.25 ពិន្ទុ ទោះបីមានទិន្នន័យហ្វឹកហាត់ច្រើនជិតប្រាំបួនដងក៏ដោយ។ CER ផ្ទៀងផ្ទាត់របស់វា នៅតែកំពុងធ្លាក់ចុះ នៅពេលជុំនោះបញ្ចប់ (1.26%)។"
+ },
+ {
+  "en": "Speaker familiarity. Zero-shot MMS scores the same on both speaker sets, as it should. At 100 h, fine-tuned MMS, which trains only a small adapter, is 8%–11% better on speakers it has heard; fully fine-tuned Whisper is 27% better, and 34% with the full corpus. A split that let test speakers into training would therefore flatter Whisper by about a third and change the comparison between the two families.",
+  "km": "ភាពធ្លាប់ស្គាល់អ្នកនិយាយ។ ||MMS zero-shot ទទួលបានពិន្ទុដូចគ្នាលើសំណុំអ្នកនិយាយទាំងពីរ ដូចដែលគួរតែមាន។ នៅ 100 ម៉ោង MMS ដែលបានបណ្តុះបណ្តាលបន្ថែម ដែលហ្វឹកហាត់តែ adapter តូចមួយ ល្អជាង 8%–11% លើអ្នកនិយាយដែលវាធ្លាប់ឮ។ Whisper ដែលបានបណ្តុះបណ្តាលបន្ថែមពេញលេញ ល្អជាង 27% និង 34% ជាមួយទិន្នន័យពេញ។ ដូច្នេះ ការបែងចែកដែលអនុញ្ញាតឲ្យអ្នកនិយាយតេស្តចូលក្នុងការហ្វឹកហាត់ នឹងបង្ហាញ Whisper ល្អលើសការពិតប្រហែលមួយភាគបី ហើយប្តូរការប្រៀបធៀបរវាងគ្រួសារម៉ូដែលទាំងពីរ។"
+ },
+ {
+  "en": "9. Error Analysis",
+  "km": "9. ការវិភាគកំហុស"
+ },
+ {
+  "en": "Table 9. Test-set error rate by character class ((S + D + I) / N, counting substitutions and deletions of the class's reference characters and insertions of characters of that class).",
+  "km": "តារាងទី 9. អត្រាកំហុសលើសំណុំតេស្ត តាមប្រភេទតួអក្សរ ((S + D + I) / N ដោយរាប់ការជំនួស និងការលុបតួអក្សរយោងនៃប្រភេទនោះ និងការបញ្ចូលតួអក្សរនៃប្រភេទនោះ)។"
+ },
+ {
+  "en": "Spelling variants. The most frequent error of every model is the subscript da written as subscript ta (្ដ / ្ត), and the second is the independent vowel ឲ written as ឱ, as in ឲ្យ / ឱ្យ. Both pairs sound the same and the corpus itself uses both spellings, so no model can choose correctly from the audio. Treating them as equal on both sides lowers test CER by 3–8% relative (Whisper 872 h 2.85% → 2.62%; M2 100 h 4.62% → 4.38%) without changing any ranking; the primary CER keeps protocol v1. The next errors are consonants of the two series that share a sound (ក/គ, ច/ជ, ប/ព), the final m written as nikahit, and added or dropped subscripts.",
+  "km": "អក្ខរាវិរុទ្ធពីររបៀប។ ||កំហុសញឹកញាប់បំផុតរបស់ម៉ូដែលទាំងអស់ គឺជើង ដ ដែលសរសេរជាជើង ត (្ដ / ្ត) ហើយទីពីរ គឺស្រៈពេញតួ ឲ ដែលសរសេរជា ឱ ដូចក្នុង ឲ្យ / ឱ្យ។ គូទាំងពីរ បញ្ចេញសំឡេងដូចគ្នា ហើយសំណុំទិន្នន័យខ្លួនឯងប្រើអក្ខរាវិរុទ្ធទាំងពីរ ដូច្នេះគ្មានម៉ូដែលណាអាចជ្រើសរើសត្រឹមត្រូវពីសំឡេងបានទេ។ ការចាត់ទុកពួកវាស្មើគ្នានៅភាគីទាំងពីរ កាត់បន្ថយ CER តេស្ត 3–8% ធៀប (Whisper 872 ម៉ោង 2.85% → 2.62%; M2 100 ម៉ោង 4.62% → 4.38%) ដោយមិនប្តូរចំណាត់ថ្នាក់ណាមួយ។ CER ចម្បងរក្សាពិធីការ v1។ កំហុសបន្ទាប់ គឺព្យញ្ជនៈនៃវគ្គទាំងពីរ ដែលមានសំឡេងដូចគ្នា (ក/គ, ច/ជ, ប/ព) ម ចុងដែលសរសេរជានិគ្គហិត និងជើងដែលបន្ថែម ឬបាត់។"
+ },
+ {
+  "en": "Digits and Latin words. Digits and Latin letters are rare (under 0.3% of test characters) but are the weakest classes: clips that contain them have 1.6 to 4.6 times the model's overall test CER (Whisper 872 h: 7.67% with digits, 13.06% with Latin words). Whisper 872 h writes 62% of the Latin letters in the test references (319 of 515) as Khmer characters, M2 32%: Whisper transliterates English words into Khmer script more often. Zero-shot MMS misses almost half of all digits, partly because it cannot write four of them.",
+  "km": "លេខ និងពាក្យឡាតាំង។ ||លេខ និងអក្សរឡាតាំង កម្រមាន (តិចជាង 0.3% នៃតួអក្សរតេស្ត) ប៉ុន្តែជាប្រភេទខ្សោយបំផុត៖ ឃ្លាដែលមានពួកវា មាន CER 1.6 ទៅ 4.6 ដងនៃ CER តេស្តសរុបរបស់ម៉ូដែល (Whisper 872 ម៉ោង៖ 7.67% ពេលមានលេខ, 13.06% ពេលមានពាក្យឡាតាំង)។ Whisper 872 ម៉ោង សរសេរ 62% នៃអក្សរឡាតាំងក្នុងអត្ថបទយោងតេស្ត (319 ក្នុងចំណោម 515) ជាតួអក្សរខ្មែរ ហើយ M2 32%៖ Whisper ប្រែពាក្យអង់គ្លេសជាអក្សរខ្មែរ ញឹកញាប់ជាង។ MMS zero-shot ខកខានលេខជិតពាក់កណ្តាល មួយផ្នែកដោយសារវាមិនអាចសរសេរលេខបួនបាន។"
+ },
+ {
+  "en": "Long transcripts and speakers. The 24 test transcripts longer than Whisper's decoder limit score 15.3% for Whisper 872 h against 6.2% for M2, while the rest score 2.68%; long-form input needs segmentation before Whisper can be used on it. Every model is worse on the two female test speakers (Whisper 872 h 3.60% vs 2.14%; M2 5.50% vs 3.78%), mostly because of one speaker, so with four test speakers this is a speaker effect rather than evidence of a gender gap.",
+  "km": "អត្ថបទវែង និងអ្នកនិយាយ។ ||អត្ថបទតេស្ត 24 ដែលវែងជាងដែនកំណត់ decoder របស់ Whisper ទទួលបាន 15.3% សម្រាប់ Whisper 872 ម៉ោង ធៀបនឹង 6.2% សម្រាប់ M2 ខណៈដែលអត្ថបទផ្សេងទៀតទទួលបាន 2.68%។ សំឡេងវែងត្រូវកាត់ជាផ្នែកៗជាមុនសិន ទើបអាចប្រើ Whisper បាន។ ម៉ូដែលទាំងអស់ខ្សោយជាងលើអ្នកនិយាយតេស្តស្រីពីរនាក់ (Whisper 872 ម៉ោង 3.60% ធៀបនឹង 2.14%; M2 5.50% ធៀបនឹង 3.78%) ភាគច្រើនដោយសារអ្នកនិយាយម្នាក់ ដូច្នេះជាមួយអ្នកនិយាយតេស្តតែបួននាក់ នេះជាឥទ្ធិពលអ្នកនិយាយ ជាជាងភស្តុតាងនៃគម្លាតយេនឌ័រ។"
+ },
+ {
+  "en": "10. Comparison with a Recent Community Model",
+  "km": "10. ការប្រៀបធៀបជាមួយម៉ូដែលសហគមន៍ថ្មី"
+ },
+ {
+  "en": "Table 10. FLEURS CER (our protocol) for all 771 clips, for the 518 whose reference is in Khmer script only, and for the 253 whose reference contains English words in Latin letters.",
+  "km": "តារាងទី 10. CER លើ FLEURS (ពិធីការរបស់យើង) សម្រាប់ឃ្លាទាំង 771 សម្រាប់ 518 ដែលអត្ថបទយោងជាអក្សរខ្មែរសុទ្ធ និងសម្រាប់ 253 ដែលអត្ថបទយោងមានពាក្យអង់គ្លេសជាអក្សរឡាតាំង។"
+ },
+ {
+  "en": "A stronger model trained on more data. Krama [14] is a 343M-parameter model released in November 2026, trained on 1,569 h from eight sources, including all 1,072 h of the corpus used here and the FLEURS training split. We ran its published INT8 ONNX encoder with our own front end and greedy CTC decoding, without its inference code, and scored it with our normalization (771 FLEURS test clips, 38 min on a laptop CPU). It reaches 11.37%, 2.99 points [2.42, 3.50] better than our best out-of-domain model (M2 100 h, paired). Neither model trains on FLEURS test, so this comparison is fair; the gap is in line with Krama's 16 times larger and more varied training data.",
+  "km": "ម៉ូដែលខ្លាំងជាង ដែលហ្វឹកហាត់លើទិន្នន័យច្រើនជាង។ ||Krama [14] ជាម៉ូដែលប៉ារ៉ាម៉ែត្រ 343M ដែលចេញផ្សាយក្នុងខែវិច្ឆិកា 2026 ហ្វឹកហាត់លើ 1,569 ម៉ោង ពីប្រភពប្រាំបី រួមទាំងទិន្នន័យទាំង 1,072 ម៉ោង នៃសំណុំទិន្នន័យដែលប្រើនៅទីនេះ និងផ្នែកហ្វឹកហាត់របស់ FLEURS។ យើងដំណើរការ encoder INT8 ONNX ដែលបានចេញផ្សាយរបស់វា ជាមួយផ្នែកដំណើរការសំឡេងផ្ទាល់ខ្លួនរបស់យើង និងការបកស្រាយ CTC បែប greedy ដោយមិនប្រើកូដដំណើរការរបស់វា ហើយវាយពិន្ទុវាតាមការធ្វើបទដ្ឋានរបស់យើង (ឃ្លាតេស្ត FLEURS 771, 38 នាទីលើ CPU កុំព្យូទ័រយួរដៃ)។ វាសម្រេចបាន 11.37% ល្អជាងម៉ូដែលក្រៅដែនល្អបំផុតរបស់យើង 2.99 ពិន្ទុ [2.42, 3.50] (M2 100 ម៉ោង, ជាគូ)។ គ្មានម៉ូដែលណាមួយហ្វឹកហាត់លើផ្នែកតេស្តរបស់ FLEURS ទេ ដូច្នេះការប្រៀបធៀបនេះយុត្តិធម៌។ គម្លាតនេះស្របនឹងទិន្នន័យហ្វឹកហាត់របស់ Krama ដែលធំជាង 16 ដង និងចម្រុះជាង។"
+ },
+ {
+  "en": "English words on FLEURS. 253 of the 771 FLEURS Khmer references contain English names or terms in Latin letters (e.g. a person's name, or an English gloss after a Khmer place name). Every model does badly on these clips (19%–27% CER): Krama never outputs Latin letters, and our models output them only partly or in Khmer script. On the Khmer-only clips Krama scores 6.82%, close to the 6.50% greedy CER on its card, which uses a cleaned FLEURS transcript; on all clips it scores 11.37%. Published FLEURS Khmer numbers can therefore differ by several points depending only on how the reference transcripts were cleaned, and should state it.",
+  "km": "ពាក្យអង់គ្លេសលើ FLEURS។ ||អត្ថបទយោង FLEURS ខ្មែរ 253 ក្នុងចំណោម 771 មានឈ្មោះ ឬពាក្យអង់គ្លេសជាអក្សរឡាតាំង (ឧ. ឈ្មោះមនុស្ស ឬការពន្យល់ជាភាសាអង់គ្លេសបន្ទាប់ពីឈ្មោះទីកន្លែងជាភាសាខ្មែរ)។ ម៉ូដែលទាំងអស់ធ្វើបានខ្សោយលើឃ្លាទាំងនេះ (CER 19%–27%)៖ Krama មិនដែលសរសេរអក្សរឡាតាំងទេ ហើយម៉ូដែលរបស់យើងសរសេរវាបានតែមួយផ្នែក ឬជាអក្សរខ្មែរ។ លើឃ្លាដែលមានតែភាសាខ្មែរ Krama ទទួលបាន 6.82% ជិតនឹង CER greedy 6.50% លើកាតពិពណ៌នារបស់វា ដែលប្រើអត្ថបទ FLEURS ដែលបានសម្អាត។ លើឃ្លាទាំងអស់ វាទទួលបាន 11.37%។ ដូច្នេះ លេខ FLEURS ខ្មែរដែលបានបោះពុម្ពផ្សាយ អាចខុសគ្នាច្រើនពិន្ទុ គ្រាន់តែដោយសាររបៀបសម្អាតអត្ថបទយោង ហើយគួរតែបញ្ជាក់អំពីរឿងនេះ។"
+ },
+ {
+  "en": "11. Planned Work",
+  "km": "11. ការងារគ្រោងនឹងធ្វើ"
+ },
+ {
+  "en": "MMS from the released Khmer adapter on the full training split, the likely best model out of domain. A first attempt (November 2026) failed before training because the corpus had become gated; it will run unchanged once access is approved.",
+  "km": "MMS ពី adapter ខ្មែរដែលបានចេញផ្សាយ លើទិន្នន័យហ្វឹកហាត់ទាំងមូល ដែលទំនងជាម៉ូដែលក្រៅដែនល្អបំផុត។ ការសាកល្បងលើកដំបូង (ខែវិច្ឆិកា 2026) បានបរាជ័យមុនពេលហ្វឹកហាត់ ដោយសារសំណុំទិន្នន័យត្រូវបានបិទឲ្យស្នើសុំសិទ្ធិ (gated)។ វានឹងដំណើរការដដែល នៅពេលសិទ្ធិចូលប្រើត្រូវបានអនុម័ត។"
+ },
+ {
+  "en": "A second pass for the full-data Whisper model, whose validation CER was still falling.",
+  "km": "ជុំទីពីរ សម្រាប់ម៉ូដែល Whisper ទិន្នន័យពេញ ដែល CER ផ្ទៀងផ្ទាត់នៅតែកំពុងធ្លាក់ចុះ។"
+ },
+ {
+  "en": "Normalization protocol v2, which merges the two spelling-variant pairs of Section 9, is implemented and every saved prediction has been rescored with it: test CER falls by 2–8% relative (Whisper 872 h 2.85% → 2.62%, M2 100 h 4.62% → 4.38%) and every paired comparison keeps its sign and significance. Whether it becomes the primary protocol is decided before the test set is locked.",
+  "km": "ពិធីការធ្វើបទដ្ឋាន v2 ដែលបញ្ចូលគ្នានូវគូអក្ខរាវិរុទ្ធពីររបៀបទាំងពីរនៃផ្នែកទី 9 ត្រូវបានអនុវត្តរួចហើយ ហើយលទ្ធផលទស្សន៍ទាយដែលបានរក្សាទុកទាំងអស់ ត្រូវបានវាយពិន្ទុឡើងវិញជាមួយវា៖ CER តេស្តធ្លាក់ 2–8% ធៀប (Whisper 872 ម៉ោង 2.85% → 2.62%, M2 100 ម៉ោង 4.62% → 4.38%) ហើយការប្រៀបធៀបជាគូនីមួយៗ រក្សាសញ្ញា និងសារៈសំខាន់ស្ថិតិរបស់វា។ ថាតើវាក្លាយជាពិធីការចម្បងឬអត់ នឹងត្រូវសម្រេច មុនពេលចាក់សោសំណុំតេស្ត។"
+ },
+ {
+  "en": "Krama on our test set and further community models on FLEURS (Section 10).",
+  "km": "Krama លើសំណុំតេស្តរបស់យើង និងម៉ូដែលសហគមន៍បន្ថែមទៀតលើ FLEURS (ផ្នែកទី 10)។"
+ },
+ {
+  "en": "12. Limitations",
+  "km": "12. ដែនកំណត់"
+ },
+ {
+  "en": "The corpus has only 20 speakers and contains read cultural-domain speech; results may not transfer to spontaneous or other-domain speech.",
+  "km": "សំណុំទិន្នន័យមានអ្នកនិយាយតែ 20 នាក់ ហើយជាសំឡេងអាន ក្នុងដែនវប្បធម៌។ លទ្ធផលប្រហែលមិនអាចអនុវត្តចំពោះសំឡេងនិយាយដោយឯកឯង ឬដែនផ្សេងទៀតទេ។"
+ },
+ {
+  "en": "Whisper zero-shot results use a 400-clip sample; MMS uses the full test set.",
+  "km": "លទ្ធផល Whisper zero-shot ប្រើគំរូ 400 ឃ្លា។ MMS ប្រើសំណុំតេស្តពេញ។"
+ },
+ {
+  "en": "MMS-1B-all is licensed CC BY-NC 4.0, which restricts it to non-commercial research.",
+  "km": "MMS-1B-all មានអាជ្ញាប័ណ្ណ CC BY-NC 4.0 ដែលកំណត់ឲ្យប្រើតែក្នុងការស្រាវជ្រាវមិនមែនពាណិជ្ជកម្ម។"
+ },
+ {
+  "en": "Only the two 10 h MMS runs were repeated with a second seed; other configurations are single runs, with bootstrap intervals over clips.",
+  "km": "មានតែការហ្វឹកហាត់ MMS 10 ម៉ោងពីរប៉ុណ្ណោះ ដែលត្រូវបានធ្វើឡើងវិញជាមួយ seed ទីពីរ។ ការកំណត់ផ្សេងទៀតជាការហ្វឹកហាត់តែមួយដង ជាមួយចន្លោះ bootstrap លើឃ្លា។"
+ },
+ {
+  "en": "Bootstrap intervals and paired tests resample clips. Errors from one speaker are correlated, and resampling sentences gives narrower intervals than resampling speakers [13], so the intervals may be optimistic; with four test speakers, speaker-level resampling would be very wide.",
+  "km": "ចន្លោះ bootstrap និងការធ្វើតេស្តជាគូ យកគំរូឡើងវិញលើឃ្លា។ កំហុសពីអ្នកនិយាយម្នាក់ មានទំនាក់ទំនងគ្នា ហើយការយកគំរូឡើងវិញលើប្រយោគ ផ្តល់ចន្លោះតូចជាងការយកគំរូឡើងវិញលើអ្នកនិយាយ [13] ដូច្នេះចន្លោះអាចសុទិដ្ឋិនិយមពេក។ ជាមួយអ្នកនិយាយតេស្តតែបួននាក់ ការយកគំរូឡើងវិញតាមកម្រិតអ្នកនិយាយ នឹងមានចន្លោះធំខ្លាំង។"
+ },
+ {
+  "en": "The full-data Whisper model trained for one pass and the scaling runs for 3.5, so it is not a point on the same curve.",
+  "km": "ម៉ូដែល Whisper ទិន្នន័យពេញ ហ្វឹកហាត់មួយជុំ ហើយការហ្វឹកហាត់ពង្រីកទំហំ 3.5 ជុំ ដូច្នេះវាមិនមែនជាចំណុចលើខ្សែកោងតែមួយទេ។"
+ },
+ {
+  "en": "Validation sizes differ between families (1,288 clips for MMS, 300 for Whisper), so validation CERs are not directly comparable; test and FLEURS use identical clips.",
+  "km": "ទំហំសំណុំផ្ទៀងផ្ទាត់ខុសគ្នារវាងគ្រួសារម៉ូដែល (1,288 ឃ្លាសម្រាប់ MMS, 300 សម្រាប់ Whisper) ដូច្នេះ CER ផ្ទៀងផ្ទាត់មិនអាចប្រៀបធៀបគ្នាដោយផ្ទាល់បានទេ។ សំណុំតេស្ត និង FLEURS ប្រើឃ្លាដូចគ្នាទាំងស្រុង។"
+ },
+ {
+  "en": "24 test clips (0.65%) have transcripts longer than Whisper's 448-token decoder limit and count against Whisper.",
+  "km": "ឃ្លាតេស្ត 24 (0.65%) មានអត្ថបទវែងជាងដែនកំណត់ decoder 448 token របស់ Whisper ហើយត្រូវរាប់ជាកំហុសរបស់ Whisper។"
+ },
+ {
+  "en": "Inference speed was measured on different GPUs (laptop RTX 4060 for zero-shot and 10 h models, A40 for the rest), so it is not compared across runs.",
+  "km": "ល្បឿនសម្គាល់ត្រូវបានវាស់លើ GPU ខុសៗគ្នា (RTX 4060 កុំព្យូទ័រយួរដៃ សម្រាប់ម៉ូដែល zero-shot និង 10 ម៉ោង, A40 សម្រាប់ម៉ូដែលផ្សេងទៀត) ដូច្នេះវាមិនត្រូវបានប្រៀបធៀបរវាងការហ្វឹកហាត់ទេ។"
+ },
+ {
+  "en": "Training subsets are drawn by whole files, so small subsets cover fewer topics.",
+  "km": "សំណុំរងហ្វឹកហាត់ត្រូវបានដកតាមឯកសារទាំងមូល ដូច្នេះសំណុំរងតូចៗ គ្របដណ្តប់ប្រធានបទតិចជាង។"
+ },
+ {
+  "en": "The split leaves 15 training speakers and excludes speaker m-adt4-0002, one of only 3 speakers aged 60 or over.",
+  "km": "ការបែងចែកនេះ ទុកអ្នកនិយាយហ្វឹកហាត់ 15 នាក់ ហើយដកចេញអ្នកនិយាយ m-adt4-0002 ដែលជាអ្នកនិយាយម្នាក់ក្នុងចំណោមអ្នកនិយាយតែ 3 នាក់ ដែលមានអាយុ 60 ឆ្នាំឡើងទៅ។"
+ },
+ {
+  "en": "The split option is provisional until approved; the test set will then be locked.",
+  "km": "ជម្រើសការបែងចែកនៅបណ្តោះអាសន្ន រហូតដល់ទទួលបានការអនុម័ត។ បន្ទាប់មក សំណុំតេស្តនឹងត្រូវចាក់សោ។"
+ },
+ {
+  "en": "The community comparison covers one model, run as its INT8 ONNX release with greedy decoding (its card's beam search with decoder rescoring scores about 0.2 points lower); its training data is described only by its card.",
+  "km": "ការប្រៀបធៀបជាមួយម៉ូដែលសហគមន៍ គ្របដណ្តប់តែម៉ូដែលមួយ ដែលដំណើរការជាកំណែ INT8 ONNX ចេញផ្សាយរបស់វា ជាមួយការបកស្រាយ greedy (beam search ជាមួយការវាយពិន្ទុឡើងវិញដោយ decoder លើកាតពិពណ៌នារបស់វា ទទួលបានទាបជាងប្រហែល 0.2 ពិន្ទុ)។ ទិន្នន័យហ្វឹកហាត់របស់វា ត្រូវបានពិពណ៌នាតែដោយកាតពិពណ៌នារបស់វាប៉ុណ្ណោះ។"
+ },
+ {
+  "en": "13. Conclusion",
+  "km": "13. សេចក្តីសន្និដ្ឋាន"
+ },
+ {
+  "en": "A full audit of the largest open Khmer speech corpus shows that its sentences are shared across speakers, which makes leakage-free evaluation essential. Zero-shot Whisper is unusable for Khmer while MMS with a Khmer adapter is already a strong starting point. Fine-tuning lets Whisper small overtake MMS in domain, reaching under 3% CER with the full corpus, but MMS remains far more robust on other speech. Starting the MMS adapter from the released Khmer adapter, rather than from scratch, helps at every data size and gives the best out-of-domain model among ours. Which model to use therefore depends on whether the target speech resembles the training corpus. A community model trained on about 16 times more and more varied data is clearly better again on FLEURS, consistent with the scaling results: for Khmer, more and more varied data still pays.",
+  "km": "ការត្រួតពិនិត្យទាំងស្រុងលើសំណុំទិន្នន័យសំឡេងខ្មែរបើកចំហធំជាងគេ បង្ហាញថា ប្រយោគរបស់វាត្រូវបានចែករំលែករវាងអ្នកនិយាយ ដែលធ្វើឲ្យការវាយតម្លៃដោយគ្មានការលេចធ្លាយ ក្លាយជារឿងចាំបាច់។ Whisper zero-shot មិនអាចប្រើបានសម្រាប់ភាសាខ្មែរ ខណៈដែល MMS ជាមួយ adapter ខ្មែរ ជាចំណុចចាប់ផ្តើមដ៏ខ្លាំងរួចទៅហើយ។ ការបណ្តុះបណ្តាលបន្ថែម អនុញ្ញាតឲ្យ Whisper small វ៉ាដាច់ MMS ក្នុងដែន ដោយសម្រេចបាន CER ក្រោម 3% ជាមួយទិន្នន័យពេញ ប៉ុន្តែ MMS នៅតែរឹងមាំជាងឆ្ងាយលើសំឡេងប្រភេទផ្សេង។ ការចាប់ផ្តើម adapter របស់ MMS ពី adapter ខ្មែរដែលបានចេញផ្សាយ ជំនួសឲ្យការចាប់ផ្តើមពីសូន្យ ជួយនៅគ្រប់ទំហំទិន្នន័យ ហើយផ្តល់ម៉ូដែលក្រៅដែនល្អបំផុតក្នុងចំណោមម៉ូដែលរបស់យើង។ ដូច្នេះ ការជ្រើសរើសម៉ូដែល អាស្រ័យលើថាតើសំឡេងគោលដៅ ស្រដៀងនឹងទិន្នន័យហ្វឹកហាត់ឬអត់។ ម៉ូដែលសហគមន៍មួយ ដែលហ្វឹកហាត់លើទិន្នន័យច្រើនជាងប្រហែល 16 ដង និងចម្រុះជាង ល្អជាងច្បាស់ម្តងទៀតលើ FLEURS ដែលស្របនឹងលទ្ធផលពង្រីកទំហំ៖ សម្រាប់ភាសាខ្មែរ ទិន្នន័យច្រើនជាង និងចម្រុះជាង នៅតែផ្តល់ផលល្អ។"
+ },
+ {
+  "en": "Reproducibility. Code, configurations, split manifests, predictions and run logs: github.com/chitrasem001/khmer-asr-research. The corpus was openly downloadable when the experiments ran (last download 31 October 2026); since November 2026 it is gated on Hugging Face and needs an access request approved by Digital Divide Data (licence unchanged, CC BY-SA 4.0). The repository also contains a demo application that runs the models on uploaded or live audio and produces timed Khmer subtitles (SRT/VTT) using CTC forced alignment; subtitle timing is not evaluated in this paper.",
+  "km": "ភាពអាចធ្វើឡើងវិញបាន។ ||កូដ ការកំណត់ manifest នៃការបែងចែក លទ្ធផលទស្សន៍ទាយ និងកំណត់ត្រាហ្វឹកហាត់៖ github.com/chitrasem001/khmer-asr-research។ សំណុំទិន្នន័យអាចទាញយកដោយបើកចំហ នៅពេលដំណើរការពិសោធន៍ (ទាញយកចុងក្រោយ 31 តុលា 2026)។ ចាប់តាំងពីខែវិច្ឆិកា 2026 វាត្រូវបានបិទឲ្យស្នើសុំសិទ្ធិលើ Hugging Face ហើយត្រូវការសំណើសុំសិទ្ធិចូលប្រើ ដែលអនុម័តដោយ Digital Divide Data (អាជ្ញាប័ណ្ណមិនផ្លាស់ប្តូរ CC BY-SA 4.0)។ ឃ្លាំងកូដនេះ ក៏មានកម្មវិធីសាកល្បង ដែលដំណើរការម៉ូដែលលើសំឡេងដែលបានផ្ទុកឡើង ឬសំឡេងផ្ទាល់ ហើយបង្កើតអក្សររត់ខ្មែរដែលមានពេលវេលា (SRT/VTT) ដោយប្រើការតម្រឹមបង្ខំ CTC (forced alignment)។ ពេលវេលានៃអក្សររត់ មិនត្រូវបានវាយតម្លៃក្នុងឯកសារនេះទេ។"
+ },
+ {
+  "en": "References",
+  "km": "ឯកសារយោង"
+ },
+ {
+  "en": "Item",
+  "km": "ធាតុ"
+ },
+ {
+  "en": "Dataset card",
+  "km": "កាតពិពណ៌នាទិន្នន័យ"
+ },
+ {
+  "en": "Our audit",
+  "km": "ការត្រួតពិនិត្យរបស់យើង"
+ },
+ {
+  "en": "Utterances",
+  "km": "ឃ្លា"
+ },
+ {
+  "en": "Total audio",
+  "km": "សំឡេងសរុប"
+ },
+ {
+  "en": "727.94 h",
+  "km": "727.94 ម៉ោង"
+ },
+ {
+  "en": "1,073.9 h",
+  "km": "1,073.9 ម៉ោង"
+ },
+ {
+  "en": "Speakers with audio",
+  "km": "អ្នកនិយាយដែលមានសំឡេង"
+ },
+ {
+  "en": "20 (9 female, 11 male, aged 18–66)",
+  "km": "20 (ស្រី 9, ប្រុស 11, អាយុ 18–66)"
+ },
+ {
+  "en": "Unique sentences",
+  "km": "ប្រយោគមិនដដែល"
+ },
+ {
+  "en": "not stated",
+  "km": "មិនបានបញ្ជាក់"
+ },
+ {
+  "en": "Topics / subtopics",
+  "km": "ប្រធានបទ / ប្រធានបទរង"
+ },
+ {
+  "en": "Sample rate",
+  "km": "អត្រាគំរូ"
+ },
+ {
+  "en": "16 kHz (feature metadata)",
+  "km": "16 kHz (metadata លក្ខណៈ)"
+ },
+ {
+  "en": "16 kHz mono, except 71 files at 48 kHz",
+  "km": "16 kHz mono លើកលែងឯកសារ 71 នៅ 48 kHz"
+ },
+ {
+  "en": "Split",
+  "km": "ការបែងចែក"
+ },
+ {
+  "en": "Clips",
+  "km": "ឃ្លា"
+ },
+ {
+  "en": "Hours",
+  "km": "ម៉ោង"
+ },
+ {
+  "en": "Speakers",
+  "km": "អ្នកនិយាយ"
+ },
+ {
+  "en": "Purpose",
+  "km": "គោលបំណង"
+ },
+ {
+  "en": "Train",
+  "km": "ហ្វឹកហាត់"
+ },
+ {
+  "en": "Fine-tuning",
+  "km": "ការបណ្តុះបណ្តាលបន្ថែម"
+ },
+ {
+  "en": "Validation",
+  "km": "ផ្ទៀងផ្ទាត់"
+ },
+ {
+  "en": "Checkpoint selection",
+  "km": "ជ្រើសរើស checkpoint"
+ },
+ {
+  "en": "Test",
+  "km": "តេស្ត"
+ },
+ {
+  "en": "Unseen speakers and sentences",
+  "km": "អ្នកនិយាយ និងប្រយោគមិនធ្លាប់ឃើញ"
+ },
+ {
+  "en": "Test (seen speakers)",
+  "km": "តេស្ត (អ្នកនិយាយធ្លាប់ឮ)"
+ },
+ {
+  "en": "Unseen sentences, known speakers",
+  "km": "ប្រយោគមិនធ្លាប់ឃើញ អ្នកនិយាយធ្លាប់ស្គាល់"
+ },
+ {
+  "en": "Found in transcripts",
+  "km": "អ្វីដែលរកឃើញក្នុងអត្ថបទ"
+ },
+ {
+  "en": "Sentences",
+  "km": "ប្រយោគ"
+ },
+ {
+  "en": "Rule",
+  "km": "ច្បាប់"
+ },
+ {
+  "en": "Zero-width characters",
+  "km": "តួអក្សរទទឹងសូន្យ"
+ },
+ {
+  "en": "Remove",
+  "km": "លុបចេញ"
+ },
+ {
+  "en": "Punctuation (។ ៖ \" « » ( ) , -)",
+  "km": "វណ្ណយុត្តិ (។ ៖ \" « » ( ) , -)"
+ },
+ {
+  "en": "Replace with a space (not spoken)",
+  "km": "ជំនួសដោយដកឃ្លា (មិនបញ្ចេញសំឡេង)"
+ },
+ {
+  "en": "% & # @, symbols, repetition sign ៗ",
+  "km": "% & # @ និមិត្តសញ្ញា លេខទោ ៗ"
+ },
+ {
+  "en": "Keep (read aloud)",
+  "km": "រក្សាទុក (អានឮ)"
+ },
+ {
+  "en": "Arabic / Khmer digits",
+  "km": "លេខអារ៉ាប់ / លេខខ្មែរ"
+ },
+ {
+  "en": "Map Arabic to Khmer digits",
+  "km": "ប្តូរលេខអារ៉ាប់ជាលេខខ្មែរ"
+ },
+ {
+  "en": "Latin words",
+  "km": "ពាក្យឡាតាំង"
+ },
+ {
+  "en": "Keep, lowercased",
+  "km": "រក្សាទុក ជាអក្សរតូច"
+ },
+ {
+  "en": "Legacy order: subscript ro first / vowel before subscript / nikahit before u",
+  "km": "លំដាប់ចាស់៖ ជើង រ មុន / ស្រៈមុនជើង / និគ្គហិតមុនស្រៈ u"
+ },
+ {
+  "en": "Reorder to the standard order",
+  "km": "តម្រៀបតាមលំដាប់ស្តង់ដារ"
+ },
+ {
+  "en": "Newlines / double spaces",
+  "km": "បន្ទាត់ថ្មី / ដកឃ្លាពីរ"
+ },
+ {
+  "en": "Collapse whitespace",
+  "km": "បង្រួមដកឃ្លា"
+ },
+ {
+  "en": "Model",
+  "km": "ម៉ូដែល"
+ },
+ {
+  "en": "Family",
+  "km": "គ្រួសារ"
+ },
+ {
+  "en": "Params (M)",
+  "km": "ប៉ារ៉ាម៉ែត្រ (M)"
+ },
+ {
+  "en": "CER w/ spaces",
+  "km": "CER គិតដកឃ្លា"
+ },
+ {
+  "en": "Detected as Khmer",
+  "km": "កំណត់ថាជាខ្មែរ"
+ },
+ {
+  "en": "Detected as other",
+  "km": "កំណត់ថាជាភាសាផ្សេង"
+ },
+ {
+  "en": "Data",
+  "km": "ទិន្នន័យ"
+ },
+ {
+  "en": "Train (min)",
+  "km": "ហ្វឹកហាត់ (នាទី)"
+ },
+ {
+  "en": "10 h",
+  "km": "10 ម៉ោង"
+ },
+ {
+  "en": "50 h",
+  "km": "50 ម៉ោង"
+ },
+ {
+  "en": "100 h",
+  "km": "100 ម៉ោង"
+ },
+ {
+  "en": "Adapter start",
+  "km": "ការចាប់ផ្តើម adapter"
+ },
+ {
+  "en": "Seen speakers",
+  "km": "អ្នកនិយាយធ្លាប់ឮ"
+ },
+ {
+  "en": "New adapter",
+  "km": "Adapter ថ្មី"
+ },
+ {
+  "en": "Released khm adapter",
+  "km": "Adapter khm ដែលបានចេញផ្សាយ"
+ },
+ {
+  "en": "Difference (paired 95% CI)",
+  "km": "ភាពខុសគ្នា (CI 95% ជាគូ)"
+ },
+ {
+  "en": "Unseen speakers",
+  "km": "អ្នកនិយាយមិនធ្លាប់ឮ"
+ },
+ {
+  "en": "Change",
+  "km": "ការផ្លាស់ប្តូរ"
+ },
+ {
+  "en": "MMS-1B, new adapter",
+  "km": "MMS-1B, adapter ថ្មី"
+ },
+ {
+  "en": "Whisper small (1 pass)",
+  "km": "Whisper small (1 ជុំ)"
+ },
+ {
+  "en": "872 h",
+  "km": "872 ម៉ោង"
+ },
+ {
+  "en": "Character class",
+  "km": "ប្រភេទតួអក្សរ"
+ },
+ {
+  "en": "Characters",
+  "km": "តួអក្សរ"
+ },
+ {
+  "en": "M2 100 h",
+  "km": "M2 100 ម៉ោង"
+ },
+ {
+  "en": "Whisper 872 h",
+  "km": "Whisper 872 ម៉ោង"
+ },
+ {
+  "en": "consonant",
+  "km": "ព្យញ្ជនៈ"
+ },
+ {
+  "en": "dependent vowel",
+  "km": "ស្រៈនិស្ស័យ"
+ },
+ {
+  "en": "coeng (subscript)",
+  "km": "ជើង (coeng)"
+ },
+ {
+  "en": "diacritic / sign",
+  "km": "សញ្ញា / វណ្ណយុត្ត"
+ },
+ {
+  "en": "independent vowel",
+  "km": "ស្រៈពេញតួ"
+ },
+ {
+  "en": "digit",
+  "km": "លេខ"
+ },
+ {
+  "en": "latin",
+  "km": "ឡាតាំង"
+ },
+ {
+  "en": "All clips",
+  "km": "ឃ្លាទាំងអស់"
+ },
+ {
+  "en": "Khmer only",
+  "km": "ខ្មែរសុទ្ធ"
+ },
+ {
+  "en": "With Latin",
+  "km": "មានឡាតាំង"
+ },
+ {
+  "en": "Krama, community (≈1,570 h incl. the whole corpus) [14]",
+  "km": "Krama, សហគមន៍ (≈1,570 ម៉ោង រួមទាំងសំណុំទិន្នន័យទាំងមូល) [14]"
+ },
+ {
+  "en": "MMS-1B, khm init (M2), 100 h",
+  "km": "MMS-1B, khm init (M2), 100 ម៉ោង"
+ },
+ {
+  "en": "MMS-1B, new adapter, 100 h",
+  "km": "MMS-1B, adapter ថ្មី, 100 ម៉ោង"
+ },
+ {
+  "en": "Whisper small, 872 h (1 pass)",
+  "km": "Whisper small, 872 ម៉ោង (1 ជុំ)"
+ },
+ {
+  "en": "737 / 114 / 39",
+  "km": "737 / 114 / 39"
+ },
+ {
+  "en": "MMS-1B, khm init (M2)",
+  "km": "MMS-1B, khm init (M2)"
+ },
+ {
+  "en": "vi 29, th 10, id 1",
+  "km": "vi 29, th 10, id 1"
+ },
+ {
+  "en": "Test CER [95% CI]",
+  "km": "CER តេស្ត [CI 95%]"
+ },
+ {
+  "en": "CER [95% CI]",
+  "km": "CER [CI 95%]"
+ }
+]
