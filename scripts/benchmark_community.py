@@ -127,17 +127,33 @@ def main() -> None:
     clips = pd.read_csv(ROOT / manifest)
     if args.limit:
         clips = clips.head(args.limit)
+    out = ROOT / "experiments" / "community_eval" / args.model / args.set
+    out.mkdir(parents=True, exist_ok=True)
+    # Progress is saved every 100 clips, so a stopped run resumes where it left off.
+    partial = out / "predictions.partial.csv"
+    done = pd.read_csv(partial) if partial.exists() and not args.limit else pd.DataFrame()
+    rows = done.to_dict("records")
+    seen = set(done["utt_id"]) if len(done) else set()
+    if seen:
+        print(f"resuming: {len(seen)} clips already done", flush=True)
     run, source = ADAPTERS[args.model]()
-    rows, t0 = [], time.perf_counter()
     for k, clip in enumerate(clips.itertuples(), 1):
+        if clip.utt_id in seen:
+            continue
+        t0 = time.perf_counter()
         wav, sr = sf.read(clip_file(ROOT / audio_dir, clip.utt_id), dtype="float32")
         assert sr == 16000, f"{clip.utt_id} is {sr} Hz"
+        hyp = run(wav)
         rows.append({"utt_id": clip.utt_id, "speaker_id": clip.speaker_id, "duration": clip.duration,
-                     "reference": clip.text, "hypothesis": run(wav)})
+                     "reference": clip.text, "hypothesis": hyp,
+                     "seconds": round(time.perf_counter() - t0, 3)})
         if k % 100 == 0:
-            print(f"{k}/{len(clips)} clips, {time.perf_counter() - t0:.0f} s", flush=True)
-    seconds = time.perf_counter() - t0
+            if not args.limit:
+                pd.DataFrame(rows).to_csv(partial, index=False, encoding="utf-8")
+            print(f"{k}/{len(clips)} clips", flush=True)
     pred = pd.DataFrame(rows)
+    seconds = float(pred["seconds"].sum())
+    pred = pred.drop(columns="seconds")
     refs, hyps = pred["reference"].tolist(), pred["hypothesis"].fillna("").tolist()
     metrics = {
         "cer": cer(refs, hyps),
@@ -149,9 +165,8 @@ def main() -> None:
         "cer_by_speaker": {s: cer(g["reference"].tolist(), g["hypothesis"].fillna("").tolist())
                            for s, g in pred.groupby("speaker_id")},
     }
-    out = ROOT / "experiments" / "community_eval" / args.model / args.set
-    out.mkdir(parents=True, exist_ok=True)
     pred.to_csv(out / "predictions.csv", index=False, encoding="utf-8")
+    partial.unlink(missing_ok=True)
     (out / "metrics.json").write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
     (out / "run_info.json").write_text(json.dumps({
         "date": datetime.now().isoformat(timespec="seconds"), "model": args.model, "source": source,

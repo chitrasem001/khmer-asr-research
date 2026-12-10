@@ -68,7 +68,14 @@ REFERENCES = [
     "Darayut, “Omnilingual-ASR-Khm,” model card, Hugging Face, accessed Oct. 2026.",
     ("M. Bisani and H. Ney, “Bootstrap estimates for confidence intervals in ASR performance "
      "evaluation,” in Proc. ICASSP, 2004, vol. 1, pp. 409–412."),
+    ("Nukthean, “Krama Khmer ASR (krama-asr-khmer, ONNX INT8 release krama-asr-khmer-onnx, "
+     "revision v2-cycle2-swa),” model card, Hugging Face, Apache-2.0, accessed Dec. 2026."),
+    "seanghay, “Qwen3-ASR-0.6B-Khmer,” model card, Hugging Face, accessed Dec. 2026.",
+    "muyleanging, “Sota-ASR-Khmer,” model card, Hugging Face, accessed Dec. 2026.",
 ]
+
+# Community model scored with our protocol (scripts/benchmark_community.py).
+COMMUNITY_DIR = Path(__file__).resolve().parents[1] / "experiments" / "community_eval" / "krama-onnx"
 
 
 # ---------------------------------------------------------------- data
@@ -323,6 +330,10 @@ def build() -> Path:
     zero_shot = {"test": load_json(M0_DIR / "mms-1b-all" / "metrics.json")["cer"],
                  "fleurs": load_json(EXPERIMENTS / "m0_fleurs" / "mms-1b-all" / "metrics.json")["cer"]}
     diag = load_json(M0_DIR / "whisper_diagnostics.json")
+    seed_runs = [(None, None, None, run) for run in SEED_PAIRS.values()]
+    all_runs = {run: load_json(EXPERIMENTS / run / "run_info.json")["estimated_gpu_cost_usd"]
+                for *_, run in FINETUNED + M2_RUNS + seed_runs + [FULL_RUN]
+                if (EXPERIMENTS / run / "run_info.json").exists()}
     mms = next((r for r in results if r["slug"] == "mms-1b-all"), None)
     whisper = [r for r in results if r["family"] == "Encoder-decoder"]
 
@@ -425,6 +436,12 @@ def build() -> Path:
         )
     else:
         m2_sentence = ""
+    k_m = COMMUNITY_DIR / "fleurs" / "metrics.json"
+    community_sentence = (
+        "Scored with the same protocol, a recent community model trained on about 1,570 h reaches "
+        f"{pct(load_json(k_m)['cer'], 2)} on FLEURS, and a third of FLEURS references contain English "
+        "words in Latin letters that move every model's score by several points."
+    ) if k_m.exists() else ""
     para(doc, (
         "Khmer remains under-resourced for automatic speech recognition (ASR), and published Khmer "
         "results are hard to compare because they use different test sets, text normalization and "
@@ -433,7 +450,7 @@ def build() -> Path:
         "four different speakers, so a random split leaks test sentences into training. We define a "
         "split that holds out both speakers and every sentence they read, a documented Khmer text "
         "normalization protocol, and a space-insensitive character error rate (CER). "
-        f"{result_sentence} {scaling_sentence} {m2_sentence}"
+        f"{result_sentence} {scaling_sentence} {m2_sentence} {community_sentence}"
     ))
 
     # ---- 1 Introduction
@@ -470,6 +487,9 @@ def build() -> Path:
         ("An error analysis showing that the most frequent errors are spelling variants the corpus "
          "itself mixes, and that digits, Latin words and long transcripts are the weakest points "
          "(Section 9)."),
+        ("An independent, same-protocol comparison with a recent community model trained on about "
+         "1,570 h, and evidence that English words written in Latin letters move FLEURS Khmer "
+         "scores by several points (Section 10)."),
     ])
 
     # ---- 2 Related work
@@ -489,6 +509,13 @@ def build() -> Path:
         "test sets and normalization and are not directly comparable. A controlled Whisper "
         "fine-tuning study for Assamese [7] is the closest methodological template. We found no "
         "controlled study of modern pretrained models fine-tuned on Khmer."
+    ))
+    para(doc, (
+        "Since mid-2026, larger Khmer models have appeared as model cards: a Qwen3-ASR fine-tune "
+        "trained on about 700 h of the corpus we use [15], and models trained on about 1,570 h from "
+        "several sources, including all or nearly all of that corpus [14, 16]. Because they train on "
+        "the corpus without a speaker- and sentence-disjoint split, a test set drawn from it cannot "
+        "rank them fairly; we compare against one of them on FLEURS (Section 10)."
     ))
 
     # ---- 3 Dataset
@@ -746,8 +773,11 @@ def build() -> Path:
             "adapter parameters but runs a 1B-parameter encoder, so each step is slower: training "
             f"100 h took {m100['train']['train_seconds'] / 60:.0f} min for MMS versus "
             f"{w100['train']['train_seconds'] / 60:.0f} min for Whisper small on the same GPU. "
-            f"Training all {len(ft)} runs cost {sum(r['train']['estimated_gpu_cost_usd'] for r in ft):.2f} "
-            "USD of GPU time at 0.59 USD per hour."
+            f"Training all {len(ft)} scaling runs cost "
+            f"{sum(r['train']['estimated_gpu_cost_usd'] for r in ft):.2f} USD of GPU time at 0.59 USD "
+            "per hour; all "
+            f"{len(all_runs)} fine-tuning runs of this paper, including M2, the second seeds and the "
+            f"full-data model, cost {sum(all_runs.values()):.2f} USD."
         ), bold_lead="Cost. ")
 
     # ---- 7 M2
@@ -910,18 +940,100 @@ def build() -> Path:
             "test speakers this is a speaker effect rather than evidence of a gender gap."
         ), bold_lead="Long transcripts and speakers. ")
 
-    # ---- 10 Planned
-    doc.add_heading("10. Planned Work", level=1)
+    # ---- 10 Community model
+    doc.add_heading("10. Comparison with a Recent Community Model", level=1)
+    k_fleurs = COMMUNITY_DIR / "fleurs" / "predictions.csv"
+    if k_fleurs.exists() and m2_100:
+        def latin_split(pred: pd.DataFrame) -> tuple[float, float, float, int]:
+            e = clip_errors(pred)
+            lat = pred["reference"].str.contains(r"[A-Za-z]").to_numpy()
+
+            def c(mask) -> float:
+                return e[mask]["errors"].sum() / e[mask]["ref_chars"].sum()
+            return c(np.ones(len(e), bool)), c(~lat), c(lat), int(lat.sum())
+
+        krama = pd.read_csv(k_fleurs).sort_values("utt_id").reset_index(drop=True)
+        cmp_runs = [("Krama, community (≈1,570 h incl. the whole corpus) [14]", krama),
+                    ("MMS-1B, khm init (M2), 100 h", None), ("MMS-1B, new adapter, 100 h", None),
+                    ("Whisper small, 872 h (1 pass)", None), ("MMS-1B zero-shot", None)]
+        cmp_dirs = {cmp_runs[1][0]: m2_100["run"], cmp_runs[2][0]: "s_mms_100h",
+                    cmp_runs[3][0]: FULL_RUN[3], cmp_runs[4][0]: ZERO_SHOT}
+        rows10, n_lat, splits = [], 0, {}
+        for label, pred in cmp_runs:
+            if pred is None:
+                pred = pd.read_csv(eval_dir(cmp_dirs[label], "fleurs") / "predictions.csv")
+                pred = pred.sort_values("utt_id").reset_index(drop=True)
+            a, k_only, w_lat, n_lat = latin_split(pred)
+            splits[label] = (a, k_only, w_lat)
+            rows10.append([label, pct(a, 2), pct(k_only, 2), pct(w_lat, 2)])
+        n_all = len(krama)
+        add_table(doc, f"Table 10. FLEURS CER (our protocol) for all {n_all} clips, for the "
+                       f"{n_all - n_lat} whose reference is in Khmer script only, and for the "
+                       f"{n_lat} whose reference contains English words in Latin letters.",
+                  ["Model", "All clips", "Khmer only", "With Latin"],
+                  rows10, [7.0, 2.6, 2.6, 2.6])
+        e_k = clip_errors(krama)
+        e_m = clip_errors(pd.read_csv(eval_dir(m2_100["run"], "fleurs") / "predictions.csv")
+                          .set_index("utt_id").loc[krama["utt_id"]].reset_index())
+        d, lo, hi = paired_diff_ci(e_k, e_m)
+        k_metrics = load_json(COMMUNITY_DIR / "fleurs" / "metrics.json")
+        para(doc, (
+            "Krama [14] is a 343M-parameter model released in November 2026, trained on 1,569 h from "
+            "eight sources, including all 1,072 h of the corpus used here and the FLEURS training "
+            "split. We ran its published INT8 ONNX encoder with our own front end and greedy CTC "
+            "decoding, without its inference code, and scored it with our normalization "
+            f"({k_metrics['clips']} FLEURS test clips, {k_metrics['seconds'] / 60:.0f} min on a laptop "
+            f"CPU). It reaches {pct(k_metrics['cer'], 2)}, {abs(d) * 100:.2f} points "
+            f"[{abs(hi) * 100:.2f}, {abs(lo) * 100:.2f}] better than our best out-of-domain model "
+            f"(M2 100 h, paired). Neither model trains on "
+            "FLEURS test, so this comparison is fair; the gap is in line with Krama's 16 times larger "
+            "and more varied training data."
+        ), bold_lead="A stronger model trained on more data. ")
+        lat_rates = [v[2] for v in splits.values()]
+        k_split = splits[cmp_runs[0][0]]
+        para(doc, (
+            f"{n_lat} of the {n_all} FLEURS Khmer references contain English names or terms in Latin "
+            "letters (e.g. a person's name, or an English gloss after a Khmer place name). Every model "
+            f"does badly on these clips ({pct(min(lat_rates), 0)}–{pct(max(lat_rates), 0)} CER): Krama "
+            "never outputs Latin letters, and our models output them only partly or in Khmer script. "
+            f"On the Khmer-only clips Krama scores {pct(k_split[1], 2)}, close "
+            "to the 6.50% greedy CER on its card, which uses a cleaned FLEURS transcript; on all clips "
+            f"it scores {pct(k_split[0], 2)}. Published FLEURS Khmer numbers can therefore differ by "
+            "several points depending only on how the reference transcripts were cleaned, and should "
+            "state it."
+        ), bold_lead="English words on FLEURS. ")
+        k_test = COMMUNITY_DIR / "test" / "metrics.json"
+        if k_test.exists():
+            kt = load_json(k_test)
+            para(doc, (
+                f"On our test set Krama scores {pct(kt['cer'], 2)} ({kt['clips']:,} clips). This "
+                "number is not comparable with ours: Krama trained on the whole corpus, including our "
+                "four test speakers and every test sentence, so it measures recall of training data "
+                "rather than generalization."
+            ), bold_lead="Our test set (not comparable). ")
+
+    # ---- 11 Planned
+    doc.add_heading("11. Planned Work", level=1)
+    v2 = pd.read_csv(EXPERIMENTS / "normalization_v2" / "comparison.csv")
+    v2t = v2[v2["set"] == "test"].set_index("run")
     bullets(doc, [
         ("MMS from the released Khmer adapter on the full training split, the likely best model "
-         "out of domain."),
+         "out of domain. A first attempt (November 2026) failed before training because the corpus "
+         "had become gated; it will run unchanged once access is approved."),
         "A second pass for the full-data Whisper model, whose validation CER was still falling.",
-        ("A normalization protocol v2 that unifies the spelling variants found in Section 9, "
-         "decided before the test set is locked."),
+        ("Normalization protocol v2, which merges the two spelling-variant pairs of Section 9, is "
+         "implemented and every saved prediction has been rescored with it: test CER falls by 2–8% "
+         f"relative (Whisper 872 h {pct(v2t.loc[FULL_RUN[3], 'cer_v1'], 2)} → "
+         f"{pct(v2t.loc[FULL_RUN[3], 'cer_v2'], 2)}, M2 100 h "
+         f"{pct(v2t.loc['m2_mms_khm_init_100h', 'cer_v1'], 2)} → "
+         f"{pct(v2t.loc['m2_mms_khm_init_100h', 'cer_v2'], 2)}) and every paired comparison keeps "
+         "its sign and significance. Whether it becomes the primary protocol is decided before the "
+         "test set is locked."),
+        "Krama on our test set and further community models on FLEURS (Section 10).",
     ])
 
-    # ---- 11 Limitations
-    doc.add_heading("11. Limitations", level=1)
+    # ---- 12 Limitations
+    doc.add_heading("12. Limitations", level=1)
     bullets(doc, [
         (f"The corpus has only {s['speakers']} speakers and contains read cultural-domain speech; "
          "results may not transfer to spontaneous or other-domain speech."),
@@ -945,10 +1057,13 @@ def build() -> Path:
         (f"The split leaves {sp['train']['speakers']} training speakers and excludes "
          f"{excluded_label}, one of only {n_over_60} speakers aged 60 or over."),
         "The split option is provisional until approved; the test set will then be locked.",
+        ("The community comparison covers one model, run as its INT8 ONNX release with greedy "
+         "decoding (its card's beam search with decoder rescoring scores about 0.2 points lower); "
+         "its training data is described only by its card."),
     ])
 
-    # ---- 12 Conclusion
-    doc.add_heading("12. Conclusion", level=1)
+    # ---- 13 Conclusion
+    doc.add_heading("13. Conclusion", level=1)
     para(doc, (
         "A full audit of the largest open Khmer speech corpus shows that its sentences are shared "
         "across speakers, which makes leakage-free evaluation essential. Zero-shot Whisper is "
@@ -956,15 +1071,19 @@ def build() -> Path:
         "Fine-tuning lets Whisper small overtake MMS in domain, reaching under 3% CER with the full "
         "corpus, but MMS remains far more robust on other speech. Starting the MMS adapter from the "
         "released Khmer adapter, rather than from scratch, helps at every data size and gives the "
-        "best out-of-domain model. Which model to use therefore depends on whether the target "
-        "speech resembles the training corpus."
+        "best out-of-domain model among ours. Which model to use therefore depends on whether the "
+        "target speech resembles the training corpus. A community model trained on about 16 times "
+        "more and more varied data is clearly better again on FLEURS, consistent with the scaling "
+        "results: for Khmer, more and more varied data still pays."
     ))
     para(doc, (
         "Code, configurations, split manifests, predictions and run logs: "
         "github.com/chitrasem001/khmer-asr-research. The corpus was openly downloadable when the "
         "experiments ran (last download 31 October 2026); since November 2026 it is gated on Hugging "
         "Face and needs an access request approved by Digital Divide Data (licence unchanged, "
-        "CC BY-SA 4.0)."
+        "CC BY-SA 4.0). The repository also contains a demo application that runs the models on "
+        "uploaded or live audio and produces timed Khmer subtitles (SRT/VTT) using CTC forced "
+        "alignment; subtitle timing is not evaluated in this paper."
     ), bold_lead="Reproducibility. ")
 
     doc.add_heading("References", level=1)
