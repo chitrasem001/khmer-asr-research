@@ -1,0 +1,405 @@
+{
+ "speakers": [
+  {
+   "id": "m-adt2-0002",
+   "hours": 256.57,
+   "role": "train"
+  },
+  {
+   "id": "f-adt2-0002",
+   "hours": 221.16,
+   "role": "train"
+  },
+  {
+   "id": "f-adt1-0002",
+   "hours": 175.1,
+   "role": "train"
+  },
+  {
+   "id": "m-adt1-0003",
+   "hours": 98.34,
+   "role": "train"
+  },
+  {
+   "id": "m-adt1-0004",
+   "hours": 87.23,
+   "role": "train"
+  },
+  {
+   "id": "m-adt1-0005",
+   "hours": 44.98,
+   "role": "train"
+  },
+  {
+   "id": "f-adt1-0005",
+   "hours": 41.73,
+   "role": "train"
+  },
+  {
+   "id": "f-adt3-0001",
+   "hours": 29.77,
+   "role": "train"
+  },
+  {
+   "id": "m-adt4-0001",
+   "hours": 29.58,
+   "role": "train"
+  },
+  {
+   "id": "m-adt1-0002",
+   "hours": 23.76,
+   "role": "test"
+  },
+  {
+   "id": "f-adt4-0001",
+   "hours": 22.29,
+   "role": "test"
+  },
+  {
+   "id": "m-adt3-0001",
+   "hours": 13.93,
+   "role": "test"
+  },
+  {
+   "id": "f-adt1-0003",
+   "hours": 6.82,
+   "role": "test"
+  },
+  {
+   "id": "m-adt2-0001",
+   "hours": 6.63,
+   "role": "train"
+  },
+  {
+   "id": "f-adt1-0004",
+   "hours": 6.15,
+   "role": "train"
+  },
+  {
+   "id": "m-adt4-0002",
+   "hours": 5.95,
+   "role": "excluded"
+  },
+  {
+   "id": "m-adt2-0003",
+   "hours": 3.79,
+   "role": "train"
+  },
+  {
+   "id": "f-adt2-0001",
+   "hours": 0.05,
+   "role": "train"
+  },
+  {
+   "id": "m-adt1-0001",
+   "hours": 0.04,
+   "role": "train"
+  },
+  {
+   "id": "f-adt1-0001",
+   "hours": 0.04,
+   "role": "train"
+  }
+ ],
+ "zero_shot": [
+  {
+   "model": "MMS-1B-all (khm adapter)",
+   "clips": 3712,
+   "cer": 9.7,
+   "ci": [
+    9.5,
+    9.9
+   ]
+  },
+  {
+   "model": "Whisper medium",
+   "clips": 400,
+   "cer": 132.9,
+   "ci": [
+    129.7,
+    136.0
+   ]
+  },
+  {
+   "model": "Whisper small",
+   "clips": 400,
+   "cer": 136.3,
+   "ci": [
+    132.5,
+    140.0
+   ]
+  },
+  {
+   "model": "Whisper large-v3-turbo",
+   "clips": 400,
+   "cer": 177.1,
+   "ci": [
+    171.3,
+    183.0
+   ]
+  }
+ ],
+ "finetuned": [
+  {
+   "family": "whisper",
+   "label": "Whisper small",
+   "hours": 10,
+   "run": "m1_whisper_small",
+   "test": 19.43,
+   "fleurs": 51.26,
+   "seen": null,
+   "train_min": 18,
+   "cost": 0.18
+  },
+  {
+   "family": "whisper",
+   "label": "Whisper small",
+   "hours": 50,
+   "run": "s_whisper_small_50h",
+   "test": 6.4,
+   "fleurs": 32.82,
+   "seen": null,
+   "train_min": 59,
+   "cost": 0.63
+  },
+  {
+   "family": "whisper",
+   "label": "Whisper small",
+   "hours": 100,
+   "run": "s_whisper_small_100h",
+   "test": 4.7,
+   "fleurs": 24.48,
+   "seen": 3.44,
+   "train_min": 113,
+   "cost": 1.14
+  },
+  {
+   "family": "mms",
+   "label": "MMS-1B",
+   "hours": 10,
+   "run": "m1_mms",
+   "test": 8.43,
+   "fleurs": 16.72,
+   "seen": null,
+   "train_min": 51,
+   "cost": 0.55
+  },
+  {
+   "family": "mms",
+   "label": "MMS-1B",
+   "hours": 50,
+   "run": "s_mms_50h",
+   "test": 6.2,
+   "fleurs": 15.69,
+   "seen": null,
+   "train_min": 234,
+   "cost": 2.37
+  },
+  {
+   "family": "mms",
+   "label": "MMS-1B",
+   "hours": 100,
+   "run": "s_mms_100h",
+   "test": 5.24,
+   "fleurs": 14.97,
+   "seen": 4.83,
+   "train_min": 464,
+   "cost": 4.57
+  },
+  {
+   "family": "mms_khm",
+   "label": "MMS-1B, khm init (M2)",
+   "hours": 10,
+   "run": "m2_mms_khm_init_10h",
+   "test": 7.45,
+   "fleurs": 15.88,
+   "seen": 7.27,
+   "train_min": 51,
+   "cost": 0.55
+  },
+  {
+   "family": "mms_khm",
+   "label": "MMS-1B, khm init (M2)",
+   "hours": 100,
+   "run": "m2_mms_khm_init_100h",
+   "test": 4.62,
+   "fleurs": 14.36,
+   "seen": 4.12,
+   "train_min": 469,
+   "cost": 4.67
+  },
+  {
+   "family": "whisper_full",
+   "label": "Whisper small, full data",
+   "hours": 872,
+   "run": "f_whisper_small_872h",
+   "test": 2.85,
+   "fleurs": 18.61,
+   "seen": 1.89,
+   "train_min": 282,
+   "cost": 3.22
+  }
+ ],
+ "zero_shot_mms": {
+  "test": 9.71,
+  "fleurs": 15.49,
+  "seen": 9.84
+ },
+ "m2_vs_new": {
+  "10": {
+   "test": [
+    -0.99,
+    -1.07,
+    -0.91
+   ],
+   "fleurs": [
+    -0.85,
+    -1.06,
+    -0.66
+   ]
+  },
+  "100": {
+   "test": [
+    -0.61,
+    -0.69,
+    -0.54
+   ],
+   "fleurs": [
+    -0.61,
+    -0.8,
+    -0.44
+   ],
+   "seen": [
+    -0.71,
+    -0.79,
+    -0.64
+   ]
+  },
+  "m2_100_vs_zero_shot_fleurs": [
+   -1.13,
+   -1.39,
+   -0.84
+  ]
+ },
+ "community": {
+  "fleurs": [
+   {
+    "model": "Krama (community, ~1,570 h)",
+    "all": 11.37,
+    "khmer_only": 6.82,
+    "with_latin": 19.07,
+    "n_latin": 253,
+    "n": 771
+   },
+   {
+    "model": "M2 MMS 100 h",
+    "all": 14.36,
+    "khmer_only": 10.52,
+    "with_latin": 20.84,
+    "n_latin": 253,
+    "n": 771
+   },
+   {
+    "model": "MMS new adapter 100 h",
+    "all": 14.97,
+    "khmer_only": 11.33,
+    "with_latin": 21.11,
+    "n_latin": 253,
+    "n": 771
+   },
+   {
+    "model": "Whisper small 872 h",
+    "all": 18.61,
+    "khmer_only": 13.43,
+    "with_latin": 27.37,
+    "n_latin": 253,
+    "n": 771
+   },
+   {
+    "model": "MMS zero-shot",
+    "all": 15.49,
+    "khmer_only": 12.44,
+    "with_latin": 20.63,
+    "n_latin": 253,
+    "n": 771
+   }
+  ],
+  "krama_minus_m2": [
+   -2.99,
+   -3.5,
+   -2.42
+  ],
+  "krama_minutes": 38,
+  "krama_test_cer": null
+ },
+ "error_classes": [
+  {
+   "class": "coeng (subscript)",
+   "chars": 35598,
+   "zero_shot": 10.8,
+   "m2": 4.3,
+   "whisper872": 2.4
+  },
+  {
+   "class": "consonant",
+   "chars": 237149,
+   "zero_shot": 8.2,
+   "m2": 3.9,
+   "whisper872": 2.5
+  },
+  {
+   "class": "dependent vowel",
+   "chars": 91549,
+   "zero_shot": 9.6,
+   "m2": 4.7,
+   "whisper872": 2.9
+  },
+  {
+   "class": "diacritic / sign",
+   "chars": 25004,
+   "zero_shot": 18.7,
+   "m2": 8.8,
+   "whisper872": 3.9
+  },
+  {
+   "class": "digit",
+   "chars": 388,
+   "zero_shot": 46.6,
+   "m2": 21.6,
+   "whisper872": 17.0
+  },
+  {
+   "class": "independent vowel",
+   "chars": 2735,
+   "zero_shot": 35.4,
+   "m2": 18.0,
+   "whisper872": 15.7
+  },
+  {
+   "class": "latin",
+   "chars": 515,
+   "zero_shot": 69.5,
+   "m2": 56.7,
+   "whisper872": 79.6
+  },
+  {
+   "class": "other",
+   "chars": 2,
+   "zero_shot": 0.0,
+   "m2": 0.0,
+   "whisper872": 50.0
+  }
+ ],
+ "v2": {
+  "f_whisper_small_872h": [
+   2.85,
+   2.62
+  ],
+  "m2_mms_khm_init_100h": [
+   4.62,
+   4.38
+  ]
+ },
+ "training_cost_usd": 18.97,
+ "training_runs": 11
+}
