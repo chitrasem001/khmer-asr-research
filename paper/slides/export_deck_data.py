@@ -103,6 +103,24 @@ def main() -> None:
              for p in bp.EXPERIMENTS.glob("*/run_info.json")]
     data["training_cost_usd"] = round(sum(costs), 2)
     data["training_runs"] = len(costs)
+
+    def run_info(run: str) -> dict:
+        return bp.load_json(bp.EXPERIMENTS / run / "run_info.json")
+
+    def steps(info: dict) -> int:
+        return info["resolved_config"]["training"]["max_steps"]
+    mms, full = run_info("s_mms_100h"), run_info(bp.FULL_RUN[3])
+    data["training"] = {
+        "mms_trainable_m": round(mms["setup_notes"]["trainable_parameters"] / 1e6, 2),
+        "mms_total_m": 965, "whisper_total_m": 242,
+        "subset_steps": [steps(run_info(r)) for r in ("m1_mms", "s_mms_50h", "s_mms_100h")],
+        "subset_epochs": round(mms["final_eval"]["epoch"], 2),
+        "full_steps": steps(full), "full_epochs": round(full["final_eval"]["epoch"], 2),
+        "lr": {"whisper": run_info("s_whisper_small_100h")["resolved_config"]["training"]["learning_rate"],
+               "mms": mms["resolved_config"]["training"]["learning_rate"]},
+        "batch": mms["resolved_config"]["training"]["per_device_train_batch_size"],
+        "warmup": mms["resolved_config"]["training"]["warmup_steps"],
+    }
     out = Path(__file__).with_name("deck_data.json")
     out.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     print(out)

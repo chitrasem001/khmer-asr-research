@@ -254,6 +254,24 @@ pres.addSection({ title: "Results" });
 	s.addNotes("A contribution in itself: anyone decoding this dataset's raw audio without resampling silently feeds these clips at the wrong speed.");
 }
 {
+	const tr = D.training;
+	const s = content("How we trained: same recipe, very different amounts of the model", "Results");
+	stat(s, M, 1.6, 3.4, `${tr.whisper_total_m}M`, `Whisper small: all ${tr.whisper_total_m}M parameters trained (full fine-tuning)`, C.accent2);
+	stat(s, M, 3.6, 3.4, `${tr.mms_trainable_m}M`, `MMS-1B: adapter + output layer trained, ${tr.mms_total_m}M base frozen (${(tr.mms_trainable_m / tr.mms_total_m * 100).toFixed(2)}%)`, C.accent1);
+	table(s, ["Setting", "Whisper small", "MMS-1B (new adapter, M2)"], [
+		["Epochs (10 / 50 / 100 h)", `${tr.subset_epochs}`, "same"],
+		["Steps (10 / 50 / 100 h)", tr.subset_steps.map((x) => x.toLocaleString("en-US")).join(" / "), "same"],
+		["Full data (872 h)", `${tr.full_steps.toLocaleString("en-US")} steps, ${tr.full_epochs} epochs`, "not trained"],
+		["Learning rate", Number(tr.lr.whisper).toExponential(), Number(tr.lr.mms).toExponential()],
+		["Optimizer", "AdamW (library defaults)", "same"],
+		["Batch / warm-up", `${tr.batch} clips / ${tr.warmup} steps, then linear decay`, "same"],
+		["Precision", "fp16 + gradient checkpointing", "same"],
+		["Checkpoint", "lowest validation CER", "same"],
+	], { x: 4.6, y: 1.55, w: 8.1 }, [2.4, 3.2, 2.5]);
+	note(s, 4.6, 4.75, 8.1, "Epoch = one pass over the training subset. Same epochs at every size, so only the amount of data changes. Source: run_info.json of each run.");
+	s.addNotes(`Whisper updates every weight; MMS updates a ${tr.mms_trainable_m}M adapter on a frozen 1B model. This difference explains a lot: Whisper is data-hungry but strongest in domain, and it learns the training voices (27–34% better on seen speakers); MMS changes less and stays robust out of domain. MMS is still slower per step because every step runs its 1B encoder.`);
+}
+{
 	const s = content("Fine-tuning works: Whisper leads in domain, MMS out of domain", "Results");
 	const rows = D.finetuned.filter((f) => f.family === "whisper" || f.family === "mms").map((f) =>
 		[f.label, `${f.hours} h`, pct(f.test), pct(f.fleurs), `${f.train_min} min`]);
@@ -262,7 +280,7 @@ pres.addSection({ title: "Results" });
 	], { x: M, y: 1.55, w: 8.0 }, [2.4, 1.0, 1.6, 1.6, 1.4]);
 	card(s, 9.0, 1.55, 3.7, 1.75, "RQ1 answered", `Whisper small: >100% zero-shot → ${pct(run("s_whisper_small_100h").test)} at 100 h. MMS: ${pct(zsm.test)} → ${pct(run("s_mms_100h").test)}.`, C.accent3, "rq1");
 	card(s, 9.0, 3.5, 3.7, 1.75, "RQ4: it depends", `Test set: Whisper wins at 100 h. FLEURS: MMS wins at every size (${pct(run("s_mms_100h").fleurs)} vs ${pct(run("s_whisper_small_100h").fleurs)}).`, C.accent2, "rq4");
-	note(s, M, 5.3, 8, "Test: 3,712 clips, unseen speakers + sentences · FLEURS: 771 clips · 3.5 passes per run on one A40.");
+	note(s, M, 5.3, 8, "Test: 3,712 clips, unseen speakers + sentences · FLEURS: 771 clips · 3.5 epochs per run on one A40.");
 	s.addNotes("At 50 h MMS is slightly but significantly better (paired test); at 100 h Whisper is significantly better. A same-corpus test set alone would have picked the wrong model for other speech.");
 }
 {

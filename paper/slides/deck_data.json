@@ -401,5 +401,24 @@
   ]
  },
  "training_cost_usd": 18.97,
- "training_runs": 11
+ "training_runs": 11,
+ "training": {
+  "mms_trainable_m": 2.3,
+  "mms_total_m": 965,
+  "whisper_total_m": 242,
+  "subset_steps": [
+   1000,
+   4638,
+   9485
+  ],
+  "subset_epochs": 3.5,
+  "full_steps": 24000,
+  "full_epochs": 1.03,
+  "lr": {
+   "whisper": 1e-05,
+   "mms": 0.001
+  },
+  "batch": 16,
+  "warmup": 100
+ }
 }
