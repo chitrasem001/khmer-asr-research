@@ -56,3 +56,6 @@ node_modules/
 
 # Word lock files
 ~$*
+
+# Advisor-provided sample thesis (another student's work; not ours to publish)
+docs/sample/

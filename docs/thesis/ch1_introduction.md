@@ -1,13 +1,13 @@
 # Chapter 1 — Introduction
 
 Draft for the thesis *An Experimental Study of Fine-Tuning Strategies for Pretrained Models in Khmer
-ASR* (Sem Chitra; advisor Dr. Mao Makara). Reference numbers [n] refer to the list in Chapter 2.
+ASR* (Sem Chitra; advisor Dr. Mao Makara). Citations follow APA 7th edition (`references.md`).
 Results are provisional until the test set is locked (split option D and the normalization protocol
 are awaiting approval).
 
 ---
 
-## 1.1 Background
+## 1.1 Background and Motivation
 
 Automatic speech recognition (ASR) turns spoken audio into text. It underlies voice search,
 captioning, transcription of meetings and archives, and spoken interfaces for people who find typing
@@ -16,19 +16,19 @@ use. For many other languages they are not, because the models were trained on l
 in those languages.
 
 Khmer, the national language of Cambodia, is one of these under-resourced languages for ASR. Large
-multilingual models now list Khmer among the languages they cover — Whisper [1] and MMS [3] among
+multilingual models now list Khmer among the languages they cover — Whisper (Radford et al., 2022) and MMS (Pratap et al., 2023) among
 them — but their accuracy out of the box is poor. A recent multilingual study reports a character
 error rate (CER) of 103.19% for zero-shot Whisper-large-v3 on the FLEURS Khmer test set, and 25.99%
-after fine-tuning (*published*) [4]. Even commercial speech models reach only 13–30% CER on Khmer
-in SEA-SpeechBench (*published*) [5].
+after fine-tuning (*published*; Singh et al., 2026). Even commercial speech models reach only 13–30% CER on Khmer
+in SEA-SpeechBench (*published*; Liao et al., 2026).
 
 Two recent developments make better Khmer ASR possible. First, pretrained models can be adapted to
 a new language with modest data and compute, either by fine-tuning all their weights or by training
 a small language-specific part (Chapter 2). Second, a large open Khmer speech corpus is now
-available: the Digital Divide Data Khmer ASR Cultural Dataset [10]. Our audit of this corpus counts
+available: the Digital Divide Data Khmer ASR Cultural Dataset (Digital Divide Data, n.d.). Our audit of this corpus counts
 450,396 utterances and 1,073.9 hours of read speech from 20 speakers (*ours*, Chapter 3).
 
-## 1.2 Problem statement
+## 1.2 Problem Statement
 
 Fine-tuning pretrained models on Khmer clearly helps, but it is not known **which choices drive the
 improvement or how large each effect is**. Published Khmer results cannot answer this, for three
@@ -47,7 +47,9 @@ Without a controlled, leakage-free comparison, a developer of Khmer speech techn
 which model to start from, how much transcribed data is worth collecting, or whether a Khmer-specific
 adaptation is worth its cost.
 
-## 1.3 Research questions
+## 1.3 Research Questions and Objectives
+
+This study answers four research questions:
 
 - **RQ1 — Fine-tuning.** How much does fine-tuning a pretrained ASR model on Khmer reduce CER,
   compared with the same model without fine-tuning?
@@ -58,7 +60,7 @@ adaptation is worth its cost.
 - **RQ4 — Model family.** How do a CTC model (MMS) and an encoder-decoder model (Whisper) compare on
   CER in and out of domain, and on training cost?
 
-## 1.4 Objectives
+To answer them, the study has six objectives:
 
 1. Audit the full Khmer corpus and build a **leakage-free split** that holds out both test speakers
    and every sentence they read.
@@ -72,7 +74,9 @@ adaptation is worth its cost.
 6. Release the code, configurations, split manifests and run logs so that every number can be
    reproduced.
 
-## 1.5 Scope and delimitations
+## 1.4 Scope of the Study
+
+The scope of the study is deliberately narrow, so that every comparison is controlled:
 
 - **Speech type.** Read speech on cultural topics from one corpus, plus FLEURS as an out-of-domain
   test. Spontaneous and conversational speech are out of scope.
@@ -87,41 +91,46 @@ adaptation is worth its cost.
 - **Licences.** MMS is licensed for non-commercial use only (CC BY-NC 4.0); Whisper is Apache-2.0.
   The dataset is CC BY-SA 4.0.
 
-## 1.6 Contributions
+The limitations that follow from this scope are discussed in Section 6.3.
 
-1. **A full-corpus audit** of the DDD Khmer dataset that corrects its card (hours, speakers), finds
-   that every sentence is read by four speakers, and finds an upload batch stored at 48 kHz instead of
-   16 kHz.
-2. **A leakage-free evaluation protocol**: a split that holds out speakers and their sentences, a
-   normalization protocol derived from the corpus's full character inventory, and a space-insensitive
-   CER, with automatic leakage checks.
-3. **Controlled measurements** of fine-tuning (RQ1), data quantity (RQ2) and model family (RQ4) for
-   Khmer, with confidence intervals.
-4. **A Khmer-specific adaptation result** (RQ3): starting from the released Khmer adapter improves
-   MMS at every data size and gives the most robust model.
-5. **Two evaluation findings** with consequences beyond this corpus: testing on seen speakers would
-   overstate fully fine-tuned models by about a third, and the most frequent "errors" are spelling
-   variants the corpus itself mixes.
-6. **Open, reproducible artefacts**: code, configurations, manifests, logs of every run, and a demo
-   application.
+## 1.5 Significance of the Study
 
-## 1.7 Summary of results
+The study contributes to research on Khmer speech technology and to its practice in four ways:
 
-On the leakage-free test set, zero-shot Whisper models fail (CER above 100%) while zero-shot MMS
-reaches 9.71% (*ours*). Fine-tuning helps both: Whisper small reaches 4.70% with 100 hours and 2.85%
-with the full 872 hours; MMS with the released Khmer adapter as its starting point reaches 4.62%
-with 100 hours. Out of domain the ranking reverses — on FLEURS the best MMS model scores 14.36%,
-better than zero-shot, and the best Whisper 18.61% — so the best choice depends on how closely the
-target speech resembles the training corpus (Chapters 5 and 6).
+- **Academic contribution.** It gives the first controlled measurements, for Khmer, of the gain from
+  fine-tuning (RQ1), the effect of data quantity (RQ2), the effect of a Khmer-specific starting point
+  for a language adapter (RQ3), and the difference between a CTC and an encoder-decoder model family
+  (RQ4), each with confidence intervals. Starting from the released Khmer adapter improves MMS at
+  every data size and gives the most robust model.
+- **Methodological contribution.** A full audit of the largest open Khmer corpus corrects its
+  dataset card (hours, speakers), shows that every sentence is read by four speakers, and finds an
+  upload batch stored at 48 kHz instead of 16 kHz. From it the study builds a leakage-free
+  evaluation protocol: a split that holds out both speakers and their sentences, a normalization
+  protocol derived from the corpus's full character inventory, a space-insensitive CER and automatic
+  leakage checks. Two findings matter beyond this corpus: testing on seen speakers would overstate
+  fully fine-tuned models by about a third, and the most frequent "errors" are spelling variants that
+  the corpus itself mixes.
+- **Practical contribution.** The results tell a developer of Khmer speech technology which model to
+  start from for which kind of speech, how much transcribed data is worth collecting, and what the
+  adaptation costs (about 23 USD of GPU time for all eleven training runs).
+- **Applied and open contribution.** The code, configurations, split manifests and logs of every run
+  are released so that every number can be reproduced, together with a demonstration application that
+  compares models and produces timed Khmer subtitles.
 
-## 1.8 Organization of the thesis
+## 1.6 Structure of the Study
 
-- **Chapter 2** reviews pretrained speech models, adaptation methods, Khmer resources, the Khmer
-  script as it affects ASR, and evaluation practice, and states the research gap.
-- **Chapter 3** describes the corpus audit, the leakage-free split, the normalization protocol and
-  the metrics.
-- **Chapter 4** describes the models, the fine-tuning setup, the experiments (M0, M1, S, M2) and the
-  computing environment.
-- **Chapter 5** presents the results for RQ1–RQ4, the seen-speaker comparison and the error analysis.
-- **Chapter 6** answers the research questions, gives practical recommendations, and discusses
-  limitations and future work.
+This thesis is organized into six chapters. Following this introduction, Chapter 2 reviews pretrained
+speech models, methods for adapting them to one language, Khmer speech resources, the properties of
+the Khmer script that affect recognition and evaluation, recent Khmer models, and evaluation practice,
+and it states the research gap.
+
+Chapter 3 describes the research methodology: the corpus and its audit, the leakage-free split, the
+text-normalization protocol, the metrics, the experimental design, the models and their training
+configuration, the computing environment, and the demonstration application.
+
+Chapter 4 presents the results: zero-shot baselines, fine-tuning and data scaling, the Khmer-specific
+adapter initialization, the comparison of model families and of seen and unseen speakers, the error
+analysis, and a comparison with a recent community model. Chapter 5 discusses what these results mean,
+why the two model families behave differently, how the results relate to earlier work, and what they
+imply for practice. Chapter 6 concludes with answers to the research questions, the contributions,
+limitations and recommendations for future work.

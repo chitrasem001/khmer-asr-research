@@ -1,12 +1,13 @@
-# Chapter 6 — Conclusion and Future Work
+# Chapter 6 — Conclusion and Recommendation
 
-Draft. All numbers are CER with spaces removed, normalization protocol v1, on the leakage-free test
-set (four unseen speakers, unseen sentences, 3,712 clips) unless marked FLEURS (771 clips) or seen
-speakers (1,891 clips). Results are provisional until the test set is locked.
+Draft. Restructured to follow the RUPP sample thesis. All numbers are CER with spaces removed,
+normalization protocol v1, on the leakage-free test set (four unseen speakers, unseen sentences, 3,712
+clips) unless marked FLEURS (771 clips) or seen speakers (1,891 clips). Results are provisional until
+the test set is locked.
 
 ---
 
-## 6.1 Summary
+## 6.1 Conclusion
 
 This thesis set out to measure, under controlled conditions, how much pretrained speech models
 improve on Khmer when fine-tuned, and which choices drive the improvement. A full audit of the
@@ -15,9 +16,9 @@ split that holds out both test speakers and every sentence they read, and a sing
 normalization protocol. On this protocol we compared two model families — MMS-1B, a CTC model
 adapted through a small language adapter, and Whisper small, an encoder-decoder model fine-tuned in
 full — without fine-tuning, with 10 to 872 hours of training data, and with one Khmer-specific
-strategy. Eleven training runs cost about 23 USD of GPU time.
+strategy. Eleven training runs cost 18.97 USD of GPU time (about 23 USD including pod setup and evaluation).
 
-## 6.2 Answers to the research questions
+The answers to the four research questions are as follows.
 
 **RQ1 — How much does fine-tuning reduce CER?** A great deal for both families, but from very
 different starting points. Zero-shot Whisper small does not work for Khmer: it recognizes the
@@ -49,8 +50,6 @@ cannot produce (6.2% vs 15.3% CER on the 24 test clips whose transcripts exceed
 Whisper's decoder limit). Whisper trains faster per hour of
 data on the same GPU (113 vs 464 minutes for 100 hours) because MMS runs a 1B-parameter encoder.
 
-## 6.3 Findings about evaluation
-
 Two findings concern how Khmer ASR should be evaluated rather than which model is best.
 
 - **Held-out speakers are essential.** On sentences read by speakers seen in training, fully
@@ -63,20 +62,22 @@ Two findings concern how Khmer ASR should be evaluated rather than which model i
   changing any ranking. The remaining weak points are digits, Latin-script words — which Whisper
   tends to transliterate into Khmer — and long transcripts.
 
-## 6.4 Recommendations
+## 6.2 Contribution and Practical Implication
 
-- **Speech similar to the training corpus** (read speech, similar recording conditions): use Whisper
-  small fine-tuned on as much data as available (2.85% CER here). It is licensed Apache-2.0, so it can
-  also be used commercially. Split long audio into segments before decoding.
-- **Varied or unknown speech:** use MMS with the adapter started from the released Khmer adapter
-  (14.36% on FLEURS). Its licence (CC BY-NC 4.0) restricts it to non-commercial use.
-- **When adapting any model with a released language adapter:** start from that adapter rather than
-  from scratch; it costs nothing and helped at every data size here.
-- **When reporting Khmer ASR results:** hold out both speakers and sentences, document the
-  normalization (including spelling variants), use space-insensitive CER, and include an
-  out-of-domain test set.
+The study makes four contributions (Section 1.5). It provides the first controlled, leakage-free
+measurements of fine-tuning, data quantity, a Khmer-specific adapter initialization and model family for
+Khmer ASR; an audit of the largest open Khmer corpus and an evaluation protocol that other work can
+reuse; evidence that seen-speaker testing and spelling variants distort Khmer error rates; and open code,
+manifests and run logs from which every number can be reproduced, with a demonstration application.
 
-## 6.5 Limitations
+For practice, the results translate into concrete guidance (Section 5.7): fine-tuned Whisper small for
+speech like the training corpus, MMS with the adapter started from the released Khmer adapter for varied
+speech, a released adapter as the starting point whenever one exists, continued data collection, and
+evaluation that holds out speakers and sentences and documents its normalization.
+
+## 6.3 Limitation and Recommendation
+
+**Limitations.**
 
 - One corpus of read cultural-domain speech with 20 speakers, four of them in the test set; results
   may not transfer to spontaneous or other-domain speech, and speaker or gender effects cannot be
@@ -88,18 +89,34 @@ Two findings concern how Khmer ASR should be evaluated rather than which model i
   point on the same curve; the full-data MMS model was not trained.
 - Only Whisper small and MMS-1B were fine-tuned; larger Whisper models were evaluated zero-shot only.
 - The test set and normalization protocol are provisional until approved and locked.
+- The comparison with the community model is fair only on FLEURS, because that model trained on the
+  whole corpus used here; it was run from its published files with our own front end and greedy
+  decoding, not with its own beam-search inference.
 
-## 6.6 Future work
+**Recommendations for future work.**
 
 1. **MMS from the released Khmer adapter on the full 872 hours** — likely the best model out of
-   domain; a second pass for the full-data Whisper model, whose validation error was still falling.
-2. **Normalization protocol v2** that unifies the spelling variants found in the error analysis,
-   decided before the test set is locked.
-3. **A spontaneous-speech test set**, and more test speakers, to measure robustness beyond read speech
+   domain — and a second pass for the full-data Whisper model, whose validation error was still
+   falling.
+2. **Normalization protocol v2**, which unifies the spelling variants found in the error analysis, is
+   implemented and reported as a sensitivity check; whether it replaces v1 must be decided before the
+   test set is locked.
+3. **A Khmer language model in decoding.** Beam search with an n-gram language model built from the
+   training text is a second Khmer-specific strategy for CTC models that needs no further training.
+4. **A spontaneous-speech test set**, and more test speakers, to measure robustness beyond read speech
    and to allow speaker-level confidence intervals.
-4. **Long-form transcription**: automatic segmentation so Whisper can handle recordings longer than its
+5. **Long-form transcription**: automatic segmentation so Whisper can handle recordings longer than its
    decoder limit.
-5. **Targeted data** for the weakest classes — digits, numbers read aloud and English loanwords — and
+6. **Targeted data** for the weakest classes — digits, numbers read aloud and English loanwords — and
    noise or channel augmentation for robustness.
-6. **Larger or newer models** (Whisper medium or large with parameter-efficient fine-tuning; Omnilingual
+7. **Larger or newer models** (Whisper medium or large with parameter-efficient fine-tuning; Omnilingual
    ASR) under the same protocol, so their results stay comparable with this thesis.
+
+## 6.4 Final Remarks
+
+Khmer speech recognition no longer lacks models; it lacks comparable evidence about how to adapt them.
+This thesis has shown that, with an honest test set and one documented protocol, a few controlled
+experiments on a single rented GPU are enough to answer practical questions: fine-tuning makes Whisper
+usable, more data keeps helping, a Khmer starting point improves MMS for free, and the best model
+depends on the speech it will hear. The same protocol can now be applied to new and larger Khmer models,
+so that their results can finally be compared.

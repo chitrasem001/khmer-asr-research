@@ -1,16 +1,28 @@
-# Chapter 5 — Results and Error Analysis
+# Chapter 4 — Data Analysis and Results
 
-Draft. CER is computed without spaces after normalization protocol v1 (Chapter 3). Brackets give 95%
-bootstrap intervals over clips; "paired" differences are computed on the same clips. Test = four
-unseen speakers and unseen sentences (3,712 clips); FLEURS = out of domain (771 clips); seen speakers
-= unseen sentences read by speakers mostly seen in training (1,891 clips). Results files:
-`experiments/m0_*`, `experiments/m1_eval*`, `experiments/error_analysis/`.
+Draft. Former Chapter 5 (Results and Error Analysis), renumbered to follow the RUPP sample thesis.
 
 ---
 
-## 5.1 Zero-shot baselines (M0)
+## 4.1 Overview
 
-*Table 5.1. Zero-shot results on the test set (RTX 4060 laptop GPU).*
+This chapter presents the results of the experiments of Chapter 3 in the order of the research
+questions: zero-shot baselines (Section 4.2), fine-tuning and data quantity (Section 4.3, RQ1 and RQ2),
+the Khmer-specific adapter initialization (Section 4.4, RQ3), and the comparison of model families,
+including seen and unseen speakers (Section 4.5, RQ4). Section 4.6 analyses the errors the models make,
+and Section 4.7 compares the models with a recent community model trained on far more data. Their
+meaning is discussed in Chapter 5.
+
+CER is computed without spaces after normalization protocol v1 (Section 3.4). Brackets give 95%
+bootstrap intervals over clips; "paired" differences are computed on the same clips. *Test* means the
+four unseen speakers and unseen sentences (3,712 clips); *FLEURS* the out-of-domain test (771 clips);
+*seen speakers* unseen sentences read by speakers mostly seen in training (1,891 clips). Result files:
+`experiments/m0_*`, `experiments/m1_eval*`, `experiments/error_analysis/`.
+
+
+## 4.2 Zero-Shot Baselines (M0)
+
+*Table 4.1. Zero-shot results on the test set (RTX 4060 laptop GPU).*
 
 | Model | Clips | CER [95% CI] | CER with spaces | RTF |
 |---|---|---|---|---|
@@ -28,9 +40,9 @@ can never write them.
 
 **Whisper** fails: 1,087 of the 1,200 evaluated clips exceed 100% CER, because decoding locks onto a
 repeated character until the token limit. This agrees with the 103.19% published for
-Whisper-large-v3 on FLEURS Khmer [4].
+Whisper-large-v3 on FLEURS Khmer (Singh et al., 2026).
 
-*Table 5.2. Whisper diagnostics on 40 test clips.*
+*Table 4.2. Whisper diagnostics on 40 test clips.*
 
 | Model | Detected as Khmer (no language forced) | Detected as other | fp16 output = fp32 output |
 |---|---|---|---|
@@ -42,9 +54,9 @@ Numerical precision is not the cause. Whisper small and medium recognize the aud
 collapse into repetition; turbo mostly mistakes it for Vietnamese or Thai. Zero-shot Whisper knows it
 hears Khmer but cannot write it — the gap fine-tuning has to close.
 
-## 5.2 Fine-tuning and data scaling (RQ1, RQ2)
+## 4.3 Fine-Tuning and Data Scaling (RQ1, RQ2)
 
-*Table 5.3. Fine-tuned models (3.5 passes per subset; the 872 h model one pass).*
+*Table 4.3. Fine-tuned models.*
 
 | Model | Data | Test CER [95% CI] | FLEURS |
 |---|---|---|---|
@@ -56,7 +68,11 @@ hears Khmer but cannot write it — the gap fine-tuning has to close.
 | MMS-1B, new adapter | 50 h | 6.20% [6.05–6.39] | 15.69% |
 | MMS-1B, new adapter | 100 h | 5.24% [5.07–5.42] | 14.97% |
 
-![Figure 5.1. CER against training hours (log scale) on the test set and FLEURS. Solid lines: the scaling runs; dashed: MMS with the adapter started from the released Khmer adapter (M2); open diamond: Whisper small trained once on all 872 h; dotted: zero-shot MMS. Zero-shot Whisper (above 100%) is off the chart.](../../paper/fig_scaling.png)
+*Note.* 3.5 epochs per subset; the 872 h model one epoch.
+
+![Figure 4.1. CER against training hours on the test set and FLEURS.](../../paper/fig_scaling.png)
+
+*Note.* Log scale. Solid lines: the scaling runs; dashed: MMS with the adapter started from the released Khmer adapter (M2); open diamond: Whisper small trained once on all 872 h; dotted: zero-shot MMS. Zero-shot Whisper (above 100%) is off the chart.
 
 **RQ1.** Fine-tuning reduces CER for both families. Whisper small goes from unusable (136%) to 19.43%
 with 10 hours; MMS from 9.71% to 8.43% (−13% relative), and all four test speakers improve.
@@ -77,10 +93,9 @@ the new adapter, trained on one corpus, loses some of the generality of Meta's a
 improves most with data (51.26% → 18.61%) but never reaches MMS. A same-corpus test set therefore
 overstates how well a model will do on other Khmer speech.
 
-## 5.3 Khmer-specific strategy: adapter initialization (RQ3)
+## 4.4 Khmer-Specific Strategy: Adapter Initialization (RQ3)
 
-*Table 5.4. New adapter versus adapter started from the released Khmer adapter (M2), same data and
-steps; differences in CER points, paired 95% intervals.*
+*Table 4.4. New adapter versus the released Khmer adapter as starting point (M2).*
 
 | Data | Adapter start | Test | Seen speakers | FLEURS |
 |---|---|---|---|---|
@@ -90,6 +105,8 @@ steps; differences in CER points, paired 95% intervals.*
 | 100 h | New | 5.24% | 4.83% | 14.97% |
 | 100 h | Released Khmer adapter | **4.62%** | **4.12%** | **14.36%** |
 | | Difference | −0.61 [−0.69, −0.54] | −0.71 [−0.79, −0.64] | −0.61 [−0.80, −0.44] |
+
+*Note.* Same data and steps. Differences in CER points with paired 95% intervals.
 
 Starting from the released adapter is better at both sizes and on every test set, at the same training
 cost; every interval excludes zero. The gain shrinks with data (about one point at 10 h, 0.6 at
@@ -101,9 +118,9 @@ the only fine-tuned model in this study that improves on it.
 7.39% (M2) on the test set and 16.63% and 15.72% on FLEURS: seed-to-seed differences are at most 0.16
 points, far below the M2 gain.
 
-## 5.4 Model families and speaker familiarity (RQ4)
+## 4.5 Model Families and Speaker Familiarity (RQ4)
 
-*Table 5.5. Unseen versus seen speakers.*
+*Table 4.5. Unseen versus seen speakers.*
 
 | Model | Data | Unseen speakers (test) | Seen speakers | Change | FLEURS |
 |---|---|---|---|---|---|
@@ -122,13 +139,13 @@ fine-tuned MMS — which trains only a small adapter — is 8–11% better on sp
 fully fine-tuned Whisper is 27% better, and 34% with the full corpus. A split that let test speakers
 into training would flatter Whisper by about a third and change the comparison between the families.
 (73 of the 1,891 seen-speaker clips are read by speaker m-adt4-0002, who is not in training; removing
-them changes no figure in Table 5.5 by more than 0.05 points.)
+them changes no figure in Table 4.5 by more than 0.05 points.)
 
 **Cost.** MMS trains 2.3 M parameters but takes about four times longer per step than Whisper small
 (464 vs 113 minutes for 100 hours on the A40). Whisper's 1-pass full-data run (282 minutes) cost less
 than one MMS 100-hour run.
 
-*Table 5.6. Error types and per-speaker CER on the test set.*
+*Table 4.6. Error types and per-speaker CER on the test set.*
 
 | Model | Sub. | Del. | Ins. | CER with spaces | f-adt1-0003 | f-adt4-0001 | m-adt1-0002 | m-adt3-0001 |
 |---|---|---|---|---|---|---|---|---|
@@ -140,14 +157,14 @@ than one MMS 100-hour run.
 Values in %. Substitutions dominate for every model. For every model f-adt1-0003 is the hardest test
 speaker and m-adt1-0002 the second hardest.
 
-## 5.5 Error analysis
+## 4.6 Error Analysis
 
 The analysis uses the saved predictions of five models (MMS zero-shot, MMS new adapter 100 h, M2
 100 h, Whisper 100 h, Whisper 872 h) on the test set and FLEURS. Each reference character is counted
 as a hit, substitution or deletion, and inserted characters separately, on the same normalized,
 space-free alignment as the CER.
 
-*Table 5.7. Test-set error rate by character class ((S + D + I) / N).*
+*Table 4.7. Test-set error rate by character class ((S + D + I) / N).*
 
 | Character class | Characters | MMS zero-shot | M2 100 h | Whisper 872 h |
 |---|---|---|---|---|
@@ -159,7 +176,7 @@ space-free alignment as the CER.
 | Digit | 388 | 46.6% | 21.6% | 17.0% |
 | Latin letter | 515 | 69.5% | 56.7% | 79.6% |
 
-### 5.5.1 Spelling variants
+### 4.6.1 Spelling Variants
 
 The most frequent error of every model is **subscript da written as subscript ta** (្ដ → ្ត), and the
 second is **ឲ written as ឱ** (as in ឲ្យ / ឱ្យ). Of all ដ↔ត confusions, 84% (M2) and 93% (Whisper
@@ -169,7 +186,7 @@ model can choose the writer's spelling from audio. Counting each pair as one for
 test CER by 3–8% relative (MMS zero-shot 9.71 → 9.44%; M2 100 h 4.62 → 4.38%; Whisper 872 h 2.85 →
 2.62%) and changes no ranking.
 
-### 5.5.2 Sound-alike letters and subscripts
+### 4.6.2 Sound-Alike Letters and Subscripts
 
 The next most frequent substitutions are consonants of the two series that share a sound (ក→គ, ច→ជ,
 ប→ព), final m written as nikahit (ម→ំ), and vowel signs that differ in length or height (ឹ→ិ, ូ→ៅ).
@@ -177,7 +194,7 @@ Among deletions and insertions, the subscript sign itself leads for every model 
 392 inserted), followed by ro and the vowel aa — the model writes a cluster with or without a
 subscript, or merges and splits syllables.
 
-### 5.5.3 Digits, Latin words and long transcripts
+### 4.6.3 Digits, Latin Words and Long Transcripts
 
 - **Digits** (388 test characters) have 17–22% error after fine-tuning and 47% for zero-shot MMS, which
   cannot write four of the ten digits.
@@ -192,13 +209,47 @@ subscript, or merges and splits syllables.
 - Looping, the failure of zero-shot Whisper, almost disappears after fine-tuning: one test clip and two
   FLEURS clips still loop for Whisper 872 h, none for MMS.
 
-### 5.5.4 Speakers
+### 4.6.4 Speakers
 
 Every model is worse on the two female test speakers (Whisper 872 h 3.60% vs 2.14%; M2 5.50% vs
-3.78%), mostly because of one speaker, f-adt1-0003 (Table 5.6). With four test speakers this is a
+3.78%), mostly because of one speaker, f-adt1-0003 (Table 4.6). With four test speakers this is a
 speaker effect; it is not evidence of a gender gap.
 
-## 5.6 Summary
+## 4.7 Comparison with a Recent Community Model
+
+In November 2026 a community model trained on far more data was released: Krama (Nukthean, 2026a), a
+343 M-parameter model trained on 1,568.77 hours from eight sources, which by its card include the whole
+corpus used here (449,458 clips, all 20 speakers) and the FLEURS training split. Because Krama has heard
+every speaker and sentence of our test set, it can only be compared fairly on FLEURS, whose test split
+neither Krama nor our models train on. We ran its published INT8 ONNX encoder (Nukthean, 2026b) with
+our own audio front end and greedy CTC decoding — not its inference code — and scored it with
+normalization protocol v1 (771 FLEURS test clips, 38 minutes on a laptop CPU)
+[`experiments/community_eval/krama-onnx/fleurs/`].
+
+*Table 4.8. FLEURS CER of our models and a community model.*
+
+| Model | Training data | All clips | Khmer only | With Latin |
+|---|---|---|---|---|
+| Krama (community) | ≈1,570 h, incl. the whole corpus | **11.37%** | **6.82%** | **19.07%** |
+| MMS-1B, M2 | 100 h | 14.36% | 10.52% | 20.84% |
+| MMS-1B, new adapter | 100 h | 14.97% | 11.33% | 21.11% |
+| Whisper small | 872 h (one epoch) | 18.61% | 13.43% | 27.37% |
+| MMS-1B zero-shot | — | 15.49% | 12.44% | 20.63% |
+
+*Note.* Our normalization protocol. All 771 clips; the 518 whose reference is in Khmer script only; and the 253 whose reference contains English words in Latin letters.
+
+Krama is **2.99 points [2.42, 3.50] better** than the best out-of-domain model of this study (M2 at
+100 hours, paired on the same clips). The gap is in line with its sixteen times larger and more varied
+training data, and it agrees with the data-scaling result of Section 4.3.
+
+**English words on FLEURS.** 253 of the 771 FLEURS Khmer references contain English names or terms
+in Latin letters. Every model does badly on these clips (19–27% CER): Krama never writes Latin
+letters, and our models write them only in part or transliterate them into Khmer script. On the
+Khmer-only clips Krama scores 6.82%, close to the 6.50% greedy CER on its card, which uses a cleaned
+FLEURS transcript — evidence that our loader reproduces the model correctly. Published FLEURS Khmer
+numbers can therefore differ by several points depending only on how the references were cleaned.
+
+## 4.8 Summary
 
 | RQ | Answer |
 |---|---|
