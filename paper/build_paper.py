@@ -647,6 +647,31 @@ def build() -> Path:
         "test set and FLEURS, every model is scored on the seen-speaker set (Table 2): new "
         "sentences read by training speakers."
     ))
+    mms_info = load_json(EXPERIMENTS / "s_mms_100h" / "run_info.json")
+    wh_full = load_json(EXPERIMENTS / "f_whisper_small_872h" / "run_info.json")
+    para(doc, (
+        "Table 4 lists the full training configuration. Whisper small updates all of its 242M "
+        f"parameters; MMS-1B updates {mms_info['setup_notes']['trainable_parameters'] / 1e6:.2f}M "
+        "(adapter and output layer) of 965M, about 0.24%."
+    ))
+    add_table(doc, "Table 4. Training configuration. Optimizer settings are the Hugging Face "
+              "Transformers defaults, which our code does not override.",
+              ["Setting", "Whisper small", "MMS-1B (new adapter and M2)"],
+              [["Parameters trained", "all 242M (full fine-tuning)",
+                f"{mms_info['setup_notes']['trainable_parameters'] / 1e6:.2f}M of 965M (base frozen)"],
+               ["Optimizer", "AdamW (β1 0.9, β2 0.999, ε 1e-8, no weight decay)", "same"],
+               ["Learning rate", "1e-5", "1e-3"],
+               ["Schedule", "100 warm-up steps, then linear decay", "same"],
+               ["Batch size", "16 clips", "same"],
+               ["Gradient clipping", "max norm 1.0", "same"],
+               ["Precision", "fp16, gradient checkpointing", "same"],
+               ["Steps (10 / 50 / 100 h)", "1,000 / 4,638 / 9,485 (3.5 epochs)", "same"],
+               ["Full split (872 h)",
+                (f"{wh_full['resolved_config']['training']['max_steps']:,} steps "
+                f"({wh_full['final_eval']['epoch']:.2f} epochs)"), "not trained"],
+               ["Checkpoint selection", "lowest validation CER", "same"],
+               ["Seed", "42", "42; 10 h runs also with 43"]],
+              [3.2, 6.0, 6.0])
 
     # ---- 5 Results
     doc.add_heading("5. Zero-Shot Results (M0)", level=1)
@@ -660,7 +685,7 @@ def build() -> Path:
                 f"{m['clips']:,}", f"{pct(m['cer'])} [{pct(lo)}–{pct(hi)}]",
                 pct(m["cer_with_spaces"]), f"{m['rtf']:.3f}",
             ])
-        add_table(doc, "Table 4. Zero-shot results on the test set (unseen speakers and sentences). "
+        add_table(doc, "Table 5. Zero-shot results on the test set (unseen speakers and sentences). "
                        "CER ignores spaces; brackets give the 95% bootstrap interval.",
                   ["Model", "Family", "Params (M)", "Clips", "CER [95% CI]", "CER w/ spaces", "RTF"],
                   rows, [3.4, 2.5, 1.4, 1.2, 4.1, 1.7, 1.2])
@@ -684,7 +709,7 @@ def build() -> Path:
             "100%: decoding locks onto a repeated character until the token limit. This agrees with "
             "the 103.19% zero-shot CER reported for Whisper-large-v3 on FLEURS Khmer [5]. To find "
             f"the cause, we ran {diag['clips']} test clips ({diag['clips'] // 4} per speaker) through "
-            "each Whisper model twice more (Table 5)."
+            "each Whisper model twice more (Table 6)."
         ))
         diag_rows = []
         for r in whisper:
@@ -696,7 +721,7 @@ def build() -> Path:
                 ", ".join(f"{k} {v}" for k, v in langs.items() if k != "km") or "—",
                 f"{d['fp16_equals_fp32_outputs']} / {diag['clips']}",
             ])
-        add_table(doc, "Table 5. Whisper diagnostics on 40 test clips: language detected when the "
+        add_table(doc, "Table 6. Whisper diagnostics on 40 test clips: language detected when the "
                        "language is not forced, and whether fp16 and fp32 decoding agree.",
                   ["Model", "Detected as Khmer", "Detected as other", "fp16 = fp32"],
                   diag_rows, [4.4, 3.2, 4.4, 3.2])
@@ -728,7 +753,7 @@ def build() -> Path:
                 pct(f["cer"], 2) if f else "—",
                 f"{r['train']['train_seconds'] / 60:.0f}",
             ])
-        add_table(doc, "Table 6. Fine-tuned models: validation CER of the selected checkpoint, test CER "
+        add_table(doc, "Table 7. Fine-tuned models: validation CER of the selected checkpoint, test CER "
                        "with 95% bootstrap interval (all 3,712 clips), FLEURS CER (771 clips) and "
                        "training time on one A40. Validation uses 1,288 clips for MMS and 300 for "
                        "Whisper (decoding is slower).",
@@ -801,7 +826,7 @@ def build() -> Path:
                 else:
                     diffs.append("—")
             rows7.append(["", "Difference (paired 95% CI)", *diffs])
-        add_table(doc, "Table 7. MMS-1B with a new adapter versus an adapter started from the released "
+        add_table(doc, "Table 8. MMS-1B with a new adapter versus an adapter started from the released "
                        "Khmer adapter, same data and steps. CER on the test set (unseen speakers), the "
                        "seen-speaker set and FLEURS; differences in CER points with a paired bootstrap "
                        "interval over the same clips.",
@@ -843,7 +868,7 @@ def build() -> Path:
         rows8.append([label, f"{hours} h" if hours else "—", pct(t["cer"], 2), pct(se["cer"], 2),
                       f"{(se['cer'] / t['cer'] - 1) * 100:+.0f}%", pct(fl["cer"], 2) if fl else "—"])
     if rows8:
-        add_table(doc, "Table 8. Unseen versus seen speakers: CER on the test set (four held-out "
+        add_table(doc, "Table 9. Unseen versus seen speakers: CER on the test set (four held-out "
                        "speakers) and on new sentences read by training speakers (1,891 clips), the "
                        "relative change, and FLEURS. 73 seen-speaker clips are read by the speaker "
                        "excluded from training; removing them changes no value by more than 0.05 "
@@ -894,7 +919,7 @@ def build() -> Path:
             rows9.append([cls, f"{chars:,}"] + [
                 pct(float(part[part["model"] == label]["error_rate"].iloc[0]), 1)
                 for label, _ in ea_models])
-        add_table(doc, "Table 9. Test-set error rate by character class ((S + D + I) / N, counting "
+        add_table(doc, "Table 10. Test-set error rate by character class ((S + D + I) / N, counting "
                        "substitutions and deletions of the class's reference characters and insertions "
                        "of characters of that class).",
                   ["Character class", "Characters"] + ["Zero-shot MMS", "M2 100 h", "Whisper 872 h"],
@@ -967,7 +992,7 @@ def build() -> Path:
             splits[label] = (a, k_only, w_lat)
             rows10.append([label, pct(a, 2), pct(k_only, 2), pct(w_lat, 2)])
         n_all = len(krama)
-        add_table(doc, f"Table 10. FLEURS CER (our protocol) for all {n_all} clips, for the "
+        add_table(doc, f"Table 11. FLEURS CER (our protocol) for all {n_all} clips, for the "
                        f"{n_all - n_lat} whose reference is in Khmer script only, and for the "
                        f"{n_lat} whose reference contains English words in Latin letters.",
                   ["Model", "All clips", "Khmer only", "With Latin"],

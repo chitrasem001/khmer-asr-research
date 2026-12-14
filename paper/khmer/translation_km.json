@@ -152,20 +152,20 @@
   "km": "5. លទ្ធផល Zero-Shot (M0)"
  },
  {
-  "en": "Table 4. Zero-shot results on the test set (unseen speakers and sentences). CER ignores spaces; brackets give the 95% bootstrap interval.",
-  "km": "តារាងទី 4. លទ្ធផល zero-shot លើសំណុំតេស្ត (អ្នកនិយាយ និងប្រយោគមិនធ្លាប់ឃើញ)។ CER មិនគិតដកឃ្លា។ វង់ក្រចកបង្ហាញចន្លោះ bootstrap 95%។"
+  "en": "Table 5. Zero-shot results on the test set (unseen speakers and sentences). CER ignores spaces; brackets give the 95% bootstrap interval.",
+  "km": "តារាងទី 5. លទ្ធផល zero-shot លើសំណុំតេស្ត (អ្នកនិយាយ និងប្រយោគមិនធ្លាប់ឃើញ)។ CER មិនគិតដកឃ្លា។ វង់ក្រចកបង្ហាញចន្លោះ bootstrap 95%។"
  },
  {
   "en": "MMS-1B-all reaches 9.7% CER on the full test set (3,712 clips, 10.0 h). Its errors are mostly substitutions (5.0%) and deletions (2.9%), with 1.8% insertions. It runs at a real-time factor of 0.007. Per test speaker, CER ranges from 7.2% to 12.9%. Part of its error is structural: the released Khmer adapter's vocabulary has no symbol for the Khmer digits ៤, ៦, ៨ and ៩, so it can never output them.",
   "km": "MMS-1B-all សម្រេចបាន CER 9.7% លើសំណុំតេស្តពេញ (3,712 ឃ្លា, 10.0 ម៉ោង)។ កំហុសរបស់វា ភាគច្រើនជាការជំនួស (5.0%) និងការលុប (2.9%) ជាមួយការបញ្ចូល 1.8%។ វាដំណើរការក្នុងកត្តាពេលវេលាពិត (RTF) 0.007។ តាមអ្នកនិយាយតេស្តនីមួយៗ CER មានចន្លោះពី 7.2% ដល់ 12.9%។ កំហុសមួយផ្នែកជាបញ្ហារចនាសម្ព័ន្ធ៖ វាក្យសព្ទរបស់ adapter ខ្មែរដែលបានចេញផ្សាយ គ្មាននិមិត្តសញ្ញាសម្រាប់លេខខ្មែរ ៤, ៦, ៨ និង ៩ ទេ ដូច្នេះវាមិនអាចសរសេរលេខទាំងនេះបានឡើយ។"
  },
  {
-  "en": "All Whisper models exceed 100% CER, with 1,087 of 1,200 evaluated clips above 100%: decoding locks onto a repeated character until the token limit. This agrees with the 103.19% zero-shot CER reported for Whisper-large-v3 on FLEURS Khmer [5]. To find the cause, we ran 40 test clips (10 per speaker) through each Whisper model twice more (Table 5).",
-  "km": "ម៉ូដែល Whisper ទាំងអស់មាន CER លើស 100% ដោយឃ្លា 1,087 ក្នុងចំណោម 1,200 ដែលបានវាយតម្លៃ លើស 100%៖ ការបកស្រាយជាប់គាំងលើតួអក្សរដដែលៗ រហូតដល់ដែនកំណត់ token។ នេះស្របនឹង CER zero-shot 103.19% ដែលបានរាយការណ៍សម្រាប់ Whisper-large-v3 លើ FLEURS ខ្មែរ [5]។ ដើម្បីរកមូលហេតុ យើងដំណើរការឃ្លាតេស្ត 40 (10 ក្នុងមួយអ្នកនិយាយ) តាមម៉ូដែល Whisper នីមួយៗពីរដងបន្ថែម (តារាងទី 5)។"
+  "en": "All Whisper models exceed 100% CER, with 1,087 of 1,200 evaluated clips above 100%: decoding locks onto a repeated character until the token limit. This agrees with the 103.19% zero-shot CER reported for Whisper-large-v3 on FLEURS Khmer [5]. To find the cause, we ran 40 test clips (10 per speaker) through each Whisper model twice more (Table 6).",
+  "km": "ម៉ូដែល Whisper ទាំងអស់មាន CER លើស 100% ដោយឃ្លា 1,087 ក្នុងចំណោម 1,200 ដែលបានវាយតម្លៃ លើស 100%៖ ការបកស្រាយជាប់គាំងលើតួអក្សរដដែលៗ រហូតដល់ដែនកំណត់ token។ នេះស្របនឹង CER zero-shot 103.19% ដែលបានរាយការណ៍សម្រាប់ Whisper-large-v3 លើ FLEURS ខ្មែរ [5]។ ដើម្បីរកមូលហេតុ យើងដំណើរការឃ្លាតេស្ត 40 (10 ក្នុងមួយអ្នកនិយាយ) តាមម៉ូដែល Whisper នីមួយៗពីរដងបន្ថែម (តារាងទី 6)។"
  },
  {
-  "en": "Table 5. Whisper diagnostics on 40 test clips: language detected when the language is not forced, and whether fp16 and fp32 decoding agree.",
-  "km": "តារាងទី 5. ការវិភាគ Whisper លើឃ្លាតេស្ត 40៖ ភាសាដែលកំណត់បាន នៅពេលមិនបង្ខំភាសា និងថាតើការបកស្រាយ fp16 និង fp32 ដូចគ្នាឬអត់។"
+  "en": "Table 6. Whisper diagnostics on 40 test clips: language detected when the language is not forced, and whether fp16 and fp32 decoding agree.",
+  "km": "តារាងទី 6. ការវិភាគ Whisper លើឃ្លាតេស្ត 40៖ ភាសាដែលកំណត់បាន នៅពេលមិនបង្ខំភាសា និងថាតើការបកស្រាយ fp16 និង fp32 ដូចគ្នាឬអត់។"
  },
  {
   "en": "Numerical precision is not the cause: fp16 and fp32 decoding agree on almost every clip. Language identification separates the models: Whisper small and Whisper medium recognize the audio as Khmer yet still collapse into repetition when transcribing it, while Whisper large-v3-turbo mostly labels it as Vietnamese or Thai. Zero-shot Whisper therefore knows it hears Khmer but cannot write it, which is the gap fine-tuning has to close.",
@@ -176,8 +176,8 @@
   "km": "6. ការបណ្តុះបណ្តាលបន្ថែម និងការពង្រីកទំហំទិន្នន័យ (M1, S)"
  },
  {
-  "en": "Table 6. Fine-tuned models: validation CER of the selected checkpoint, test CER with 95% bootstrap interval (all 3,712 clips), FLEURS CER (771 clips) and training time on one A40. Validation uses 1,288 clips for MMS and 300 for Whisper (decoding is slower).",
-  "km": "តារាងទី 6. ម៉ូដែលដែលបានបណ្តុះបណ្តាលបន្ថែម៖ CER ផ្ទៀងផ្ទាត់នៃ checkpoint ដែលបានជ្រើសរើស CER តេស្តជាមួយចន្លោះ bootstrap 95% (ឃ្លាទាំង 3,712) CER FLEURS (771 ឃ្លា) និងពេលវេលាហ្វឹកហាត់លើ A40 មួយ។ ការផ្ទៀងផ្ទាត់ប្រើ 1,288 ឃ្លាសម្រាប់ MMS និង 300 សម្រាប់ Whisper (ការបកស្រាយយឺតជាង)។"
+  "en": "Table 7. Fine-tuned models: validation CER of the selected checkpoint, test CER with 95% bootstrap interval (all 3,712 clips), FLEURS CER (771 clips) and training time on one A40. Validation uses 1,288 clips for MMS and 300 for Whisper (decoding is slower).",
+  "km": "តារាងទី 7. ម៉ូដែលដែលបានបណ្តុះបណ្តាលបន្ថែម៖ CER ផ្ទៀងផ្ទាត់នៃ checkpoint ដែលបានជ្រើសរើស CER តេស្តជាមួយចន្លោះ bootstrap 95% (ឃ្លាទាំង 3,712) CER FLEURS (771 ឃ្លា) និងពេលវេលាហ្វឹកហាត់លើ A40 មួយ។ ការផ្ទៀងផ្ទាត់ប្រើ 1,288 ឃ្លាសម្រាប់ MMS និង 300 សម្រាប់ Whisper (ការបកស្រាយយឺតជាង)។"
  },
  {
   "en": "Figure 2. CER against training hours (log scale). Solid lines: the scaling runs; dashed: MMS with the adapter started from the released Khmer adapter (M2, Section 7); open diamond: Whisper small trained once on all 872 h (Section 8); dotted: zero-shot MMS. Zero-shot Whisper (> 100%) is off the chart.",
@@ -200,8 +200,8 @@
   "km": "7. យុទ្ធសាស្ត្រជាក់លាក់សម្រាប់ភាសាខ្មែរ៖ ការចាប់ផ្តើម Adapter (M2)"
  },
  {
-  "en": "Table 7. MMS-1B with a new adapter versus an adapter started from the released Khmer adapter, same data and steps. CER on the test set (unseen speakers), the seen-speaker set and FLEURS; differences in CER points with a paired bootstrap interval over the same clips.",
-  "km": "តារាងទី 7. MMS-1B ជាមួយ adapter ថ្មី ធៀបនឹង adapter ដែលចាប់ផ្តើមពី adapter ខ្មែរដែលបានចេញផ្សាយ លើទិន្នន័យ និងចំនួនជំហានដូចគ្នា។ CER លើសំណុំតេស្ត (អ្នកនិយាយមិនធ្លាប់ឮ) សំណុំអ្នកនិយាយធ្លាប់ឮ និង FLEURS។ ភាពខុសគ្នាជាពិន្ទុ CER ជាមួយចន្លោះ bootstrap ជាគូ លើឃ្លាដូចគ្នា។"
+  "en": "Table 8. MMS-1B with a new adapter versus an adapter started from the released Khmer adapter, same data and steps. CER on the test set (unseen speakers), the seen-speaker set and FLEURS; differences in CER points with a paired bootstrap interval over the same clips.",
+  "km": "តារាងទី 8. MMS-1B ជាមួយ adapter ថ្មី ធៀបនឹង adapter ដែលចាប់ផ្តើមពី adapter ខ្មែរដែលបានចេញផ្សាយ លើទិន្នន័យ និងចំនួនជំហានដូចគ្នា។ CER លើសំណុំតេស្ត (អ្នកនិយាយមិនធ្លាប់ឮ) សំណុំអ្នកនិយាយធ្លាប់ឮ និង FLEURS។ ភាពខុសគ្នាជាពិន្ទុ CER ជាមួយចន្លោះ bootstrap ជាគូ លើឃ្លាដូចគ្នា។"
  },
  {
   "en": "Starting from the released adapter is better at both sizes and on all three sets, at the same training cost. The gain shrinks with data (about one point at 10 h, 0.6 at 100 h) but does not vanish. Out of domain it removes the loss seen with a new adapter: at 100 h the M2 model scores 14.36% on FLEURS, 1.13 points [0.84, 1.39] below zero-shot MMS, the only fine-tuned model in this study that improves on it. A second training seed changes the 10 h results by at most 0.16 points (M2: 7.45% and 7.39% on the test set), far less than the M2 gain.",
@@ -212,8 +212,8 @@
   "km": "8. ម៉ូដែលទិន្នន័យពេញ និងភាពធ្លាប់ស្គាល់អ្នកនិយាយ"
  },
  {
-  "en": "Table 8. Unseen versus seen speakers: CER on the test set (four held-out speakers) and on new sentences read by training speakers (1,891 clips), the relative change, and FLEURS. 73 seen-speaker clips are read by the speaker excluded from training; removing them changes no value by more than 0.05 points.",
-  "km": "តារាងទី 8. អ្នកនិយាយមិនធ្លាប់ឮ ធៀបនឹងធ្លាប់ឮ៖ CER លើសំណុំតេស្ត (អ្នកនិយាយដកចេញបួននាក់) និងលើប្រយោគថ្មីដែលអានដោយអ្នកនិយាយហ្វឹកហាត់ (1,891 ឃ្លា) ការផ្លាស់ប្តូរធៀប និង FLEURS។ ឃ្លា 73 ក្នុងសំណុំអ្នកនិយាយធ្លាប់ឮ ត្រូវបានអានដោយអ្នកនិយាយដែលដកចេញពីការហ្វឹកហាត់។ ការដកពួកវាចេញ មិនប្តូរតម្លៃណាមួយលើស 0.05 ពិន្ទុទេ។"
+  "en": "Table 9. Unseen versus seen speakers: CER on the test set (four held-out speakers) and on new sentences read by training speakers (1,891 clips), the relative change, and FLEURS. 73 seen-speaker clips are read by the speaker excluded from training; removing them changes no value by more than 0.05 points.",
+  "km": "តារាងទី 9. អ្នកនិយាយមិនធ្លាប់ឮ ធៀបនឹងធ្លាប់ឮ៖ CER លើសំណុំតេស្ត (អ្នកនិយាយដកចេញបួននាក់) និងលើប្រយោគថ្មីដែលអានដោយអ្នកនិយាយហ្វឹកហាត់ (1,891 ឃ្លា) ការផ្លាស់ប្តូរធៀប និង FLEURS។ ឃ្លា 73 ក្នុងសំណុំអ្នកនិយាយធ្លាប់ឮ ត្រូវបានអានដោយអ្នកនិយាយដែលដកចេញពីការហ្វឹកហាត់។ ការដកពួកវាចេញ មិនប្តូរតម្លៃណាមួយលើស 0.05 ពិន្ទុទេ។"
  },
  {
   "en": "Full data. Whisper small trained once over all 872 h reaches 2.85% on the test set, 1.77 points below the best MMS model, but 18.61% on FLEURS, 4.25 points above it, despite almost nine times more training data. Its validation CER was still falling when the pass ended (1.26%).",
@@ -228,8 +228,8 @@
   "km": "9. ការវិភាគកំហុស"
  },
  {
-  "en": "Table 9. Test-set error rate by character class ((S + D + I) / N, counting substitutions and deletions of the class's reference characters and insertions of characters of that class).",
-  "km": "តារាងទី 9. អត្រាកំហុសលើសំណុំតេស្ត តាមប្រភេទតួអក្សរ ((S + D + I) / N ដោយរាប់ការជំនួស និងការលុបតួអក្សរយោងនៃប្រភេទនោះ និងការបញ្ចូលតួអក្សរនៃប្រភេទនោះ)។"
+  "en": "Table 10. Test-set error rate by character class ((S + D + I) / N, counting substitutions and deletions of the class's reference characters and insertions of characters of that class).",
+  "km": "តារាងទី 10. អត្រាកំហុសលើសំណុំតេស្ត តាមប្រភេទតួអក្សរ ((S + D + I) / N ដោយរាប់ការជំនួស និងការលុបតួអក្សរយោងនៃប្រភេទនោះ និងការបញ្ចូលតួអក្សរនៃប្រភេទនោះ)។"
  },
  {
   "en": "Spelling variants. The most frequent error of every model is the subscript da written as subscript ta (្ដ / ្ត), and the second is the independent vowel ឲ written as ឱ, as in ឲ្យ / ឱ្យ. Both pairs sound the same and the corpus itself uses both spellings, so no model can choose correctly from the audio. Treating them as equal on both sides lowers test CER by 3–8% relative (Whisper 872 h 2.85% → 2.62%; M2 100 h 4.62% → 4.38%) without changing any ranking; the primary CER keeps protocol v1. The next errors are consonants of the two series that share a sound (ក/គ, ច/ជ, ប/ព), the final m written as nikahit, and added or dropped subscripts.",
@@ -248,8 +248,8 @@
   "km": "10. ការប្រៀបធៀបជាមួយម៉ូដែលសហគមន៍ថ្មី"
  },
  {
-  "en": "Table 10. FLEURS CER (our protocol) for all 771 clips, for the 518 whose reference is in Khmer script only, and for the 253 whose reference contains English words in Latin letters.",
-  "km": "តារាងទី 10. CER លើ FLEURS (ពិធីការរបស់យើង) សម្រាប់ឃ្លាទាំង 771 សម្រាប់ 518 ដែលអត្ថបទយោងជាអក្សរខ្មែរសុទ្ធ និងសម្រាប់ 253 ដែលអត្ថបទយោងមានពាក្យអង់គ្លេសជាអក្សរឡាតាំង។"
+  "en": "Table 11. FLEURS CER (our protocol) for all 771 clips, for the 518 whose reference is in Khmer script only, and for the 253 whose reference contains English words in Latin letters.",
+  "km": "តារាងទី 11. CER លើ FLEURS (ពិធីការរបស់យើង) សម្រាប់ឃ្លាទាំង 771 សម្រាប់ 518 ដែលអត្ថបទយោងជាអក្សរខ្មែរសុទ្ធ និងសម្រាប់ 253 ដែលអត្ថបទយោងមានពាក្យអង់គ្លេសជាអក្សរឡាតាំង។"
  },
  {
   "en": "A stronger model trained on more data. Krama [14] is a 343M-parameter model released in November 2026, trained on 1,569 h from eight sources, including all 1,072 h of the corpus used here and the FLEURS training split. We ran its published INT8 ONNX encoder with our own front end and greedy CTC decoding, without its inference code, and scored it with our normalization (771 FLEURS test clips, 38 min on a laptop CPU). It reaches 11.37%, 2.99 points [2.42, 3.50] better than our best out-of-domain model (M2 100 h, paired). Neither model trains on FLEURS test, so this comparison is fair; the gap is in line with Krama's 16 times larger and more varied training data.",
@@ -710,5 +710,113 @@
  {
   "en": "Our test set (not comparable). On our test set Krama scores 2.20% (3,712 clips). This number is not comparable with ours: Krama trained on the whole corpus, including our four test speakers and every test sentence, so it measures recall of training data rather than generalization.",
   "km": "សំណុំតេស្តរបស់យើង (មិនអាចប្រៀបធៀបបាន)។||លើសំណុំតេស្តរបស់យើង Krama ទទួលបាន 2.20% (3,712 ឃ្លា)។ លេខនេះមិនអាចប្រៀបធៀបជាមួយម៉ូដែលរបស់យើងបានទេ៖ Krama ត្រូវបានបណ្តុះបណ្តាលលើទិន្នន័យទាំងមូល រួមទាំងអ្នកនិយាយតេស្តទាំងបួនរបស់យើង និងប្រយោគតេស្តទាំងអស់ ដូច្នេះវាវាស់ការចងចាំទិន្នន័យហ្វឹកហាត់ ជាជាងសមត្ថភាពទូទៅលើទិន្នន័យថ្មី។"
+ },
+ {
+  "en": "Table 4 lists the full training configuration. Whisper small updates all of its 242M parameters; MMS-1B updates 2.30M (adapter and output layer) of 965M, about 0.24%.",
+  "km": "តារាងទី 4 បង្ហាញការកំណត់ការបណ្តុះបណ្តាលទាំងស្រុង។ Whisper small ធ្វើបច្ចុប្បន្នភាពប៉ារ៉ាម៉ែត្រទាំង 242M របស់វា ចំណែក MMS-1B ធ្វើបច្ចុប្បន្នភាពតែ 2.30M (adapter និងស្រទាប់លទ្ធផល) ក្នុងចំណោម 965M ប្រហែល 0.24%។"
+ },
+ {
+  "en": "Table 4. Training configuration. Optimizer settings are the Hugging Face Transformers defaults, which our code does not override.",
+  "km": "តារាងទី 4. ការកំណត់ការបណ្តុះបណ្តាល។ ការកំណត់ optimizer គឺជាតម្លៃលំនាំដើមរបស់ Hugging Face Transformers ដែលកូដរបស់យើងមិនបានផ្លាស់ប្តូរ។"
+ },
+ {
+  "en": "Setting",
+  "km": "ការកំណត់"
+ },
+ {
+  "en": "MMS-1B (new adapter and M2)",
+  "km": "MMS-1B (adapter ថ្មី និង M2)"
+ },
+ {
+  "en": "Parameters trained",
+  "km": "ប៉ារ៉ាម៉ែត្រដែលបានបណ្តុះបណ្តាល"
+ },
+ {
+  "en": "all 242M (full fine-tuning)",
+  "km": "ទាំងអស់ 242M (fine-tuning ពេញលេញ)"
+ },
+ {
+  "en": "2.30M of 965M (base frozen)",
+  "km": "2.30M ក្នុងចំណោម 965M (ម៉ូដែលមូលដ្ឋានមិនផ្លាស់ប្តូរ)"
+ },
+ {
+  "en": "Optimizer",
+  "km": "Optimizer"
+ },
+ {
+  "en": "AdamW (β1 0.9, β2 0.999, ε 1e-8, no weight decay)",
+  "km": "AdamW (β1 0.9, β2 0.999, ε 1e-8, គ្មាន weight decay)"
+ },
+ {
+  "en": "same",
+  "km": "ដូចគ្នា"
+ },
+ {
+  "en": "Learning rate",
+  "km": "អត្រារៀន"
+ },
+ {
+  "en": "Schedule",
+  "km": "កាលវិភាគអត្រារៀន"
+ },
+ {
+  "en": "100 warm-up steps, then linear decay",
+  "km": "100 ជំហាន warm-up បន្ទាប់មកថយចុះជាលីនេអ៊ែរ"
+ },
+ {
+  "en": "Batch size",
+  "km": "ទំហំ batch"
+ },
+ {
+  "en": "16 clips",
+  "km": "16 ឃ្លា"
+ },
+ {
+  "en": "Gradient clipping",
+  "km": "ការកាត់ gradient"
+ },
+ {
+  "en": "max norm 1.0",
+  "km": "norm អតិបរមា 1.0"
+ },
+ {
+  "en": "Precision",
+  "km": "ភាពជាក់លាក់លេខ"
+ },
+ {
+  "en": "fp16, gradient checkpointing",
+  "km": "fp16, gradient checkpointing"
+ },
+ {
+  "en": "Steps (10 / 50 / 100 h)",
+  "km": "ជំហាន (10 / 50 / 100 ម៉ោង)"
+ },
+ {
+  "en": "1,000 / 4,638 / 9,485 (3.5 epochs)",
+  "km": "1,000 / 4,638 / 9,485 (3.5 epoch)"
+ },
+ {
+  "en": "Full split (872 h)",
+  "km": "ទិន្នន័យហ្វឹកហាត់ពេញ (872 ម៉ោង)"
+ },
+ {
+  "en": "24,000 steps (1.03 epochs)",
+  "km": "24,000 ជំហាន (1.03 epoch)"
+ },
+ {
+  "en": "not trained",
+  "km": "មិនបានបណ្តុះបណ្តាល"
+ },
+ {
+  "en": "lowest validation CER",
+  "km": "CER validation ទាបបំផុត"
+ },
+ {
+  "en": "Seed",
+  "km": "Seed"
+ },
+ {
+  "en": "42; 10 h runs also with 43",
+  "km": "42; ការហ្វឹកហាត់ 10 ម៉ោង ក៏ប្រើ 43 ដែរ"
  }
 ]
