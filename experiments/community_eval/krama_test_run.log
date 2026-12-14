@@ -1,0 +1,40 @@
+100/3712 clips
+200/3712 clips
+300/3712 clips
+400/3712 clips
+500/3712 clips
+600/3712 clips
+700/3712 clips
+800/3712 clips
+900/3712 clips
+1000/3712 clips
+1100/3712 clips
+1200/3712 clips
+1300/3712 clips
+1400/3712 clips
+1500/3712 clips
+1600/3712 clips
+1700/3712 clips
+1800/3712 clips
+1900/3712 clips
+--- resumed 2026-12-14T20:31:10+07:00
+resuming: 1900 clips already done
+2000/3712 clips
+2100/3712 clips
+2200/3712 clips
+2300/3712 clips
+2400/3712 clips
+2500/3712 clips
+2600/3712 clips
+2700/3712 clips
+2800/3712 clips
+2900/3712 clips
+3000/3712 clips
+3100/3712 clips
+3200/3712 clips
+3300/3712 clips
+3400/3712 clips
+3500/3712 clips
+3600/3712 clips
+3700/3712 clips
+krama-onnx on test: CER 2.20% (3712 clips, 8212 s) -> C:\AI-Research\khmer-asr-research\experiments\community_eval\krama-onnx\test

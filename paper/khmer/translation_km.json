@@ -706,5 +706,9 @@
  {
   "en": "CER [95% CI]",
   "km": "CER [CI 95%]"
+ },
+ {
+  "en": "Our test set (not comparable). On our test set Krama scores 2.20% (3,712 clips). This number is not comparable with ours: Krama trained on the whole corpus, including our four test speakers and every test sentence, so it measures recall of training data rather than generalization.",
+  "km": "សំណុំតេស្តរបស់យើង (មិនអាចប្រៀបធៀបបាន)។||លើសំណុំតេស្តរបស់យើង Krama ទទួលបាន 2.20% (3,712 ឃ្លា)។ លេខនេះមិនអាចប្រៀបធៀបជាមួយម៉ូដែលរបស់យើងបានទេ៖ Krama ត្រូវបានបណ្តុះបណ្តាលលើទិន្នន័យទាំងមូល រួមទាំងអ្នកនិយាយតេស្តទាំងបួនរបស់យើង និងប្រយោគតេស្តទាំងអស់ ដូច្នេះវាវាស់ការចងចាំទិន្នន័យហ្វឹកហាត់ ជាជាងសមត្ថភាពទូទៅលើទិន្នន័យថ្មី។"
  }
 ]

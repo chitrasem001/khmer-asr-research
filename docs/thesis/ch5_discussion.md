@@ -148,7 +148,8 @@ little data and out of domain; the fully fine-tuned encoder-decoder is better wi
 on all or nearly all of it (Section 2.7). The audit in Chapter 3 shows why such models cannot be ranked
 on any test drawn from that corpus: every sentence is read by four speakers, so a model trained on the
 corpus has heard the test sentences. On FLEURS, the one fair shared test, the community model Krama is
-2.99 points better than our best model. This does not contradict the findings of this thesis; it
+2.99 points better than our best model. On our own test set it scores 2.20%, but that number is
+not a result: Krama has heard every test speaker and sentence in training. This does not contradict the findings of this thesis; it
 confirms the data-scaling result, since Krama trained on about sixteen times more, and more varied,
 speech. What the community models do not provide — and what this thesis does — is a controlled
 measurement of which training choices produce the improvement.

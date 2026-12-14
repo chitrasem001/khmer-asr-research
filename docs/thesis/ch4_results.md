@@ -249,6 +249,13 @@ Khmer-only clips Krama scores 6.82%, close to the 6.50% greedy CER on its card, 
 FLEURS transcript — evidence that our loader reproduces the model correctly. Published FLEURS Khmer
 numbers can therefore differ by several points depending only on how the references were cleaned.
 
+**Our test set (not comparable).** On our test set Krama scores **2.20%** CER (3,712 clips; per speaker
+1.27–3.05%) [`experiments/community_eval/krama-onnx/test/`]. This number cannot be compared with those of
+our models: Krama trained on the whole corpus, including the four test speakers and every test
+sentence, so on this set it is scored on speech and text it has already heard. It measures recall of
+training data rather than generalization — the situation the leakage-free split of Section 3.3 exists
+to prevent.
+
 ## 4.8 Summary
 
 | RQ | Answer |

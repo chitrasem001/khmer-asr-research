@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-14T21:44:15",
+  "model": "krama-onnx",
+  "source": {
+    "repo": "Nukthean/krama-asr-khmer-onnx",
+    "revision": "v2-cycle2-swa",
+    "variant": "INT8 ONNX encoder, CPU",
+    "decoding": "greedy CTC (our implementation)",
+    "front_end": "our log-mel implementation from config.json parameters"
+  },
+  "set": "test",
+  "manifest": "data/manifests/test.csv",
+  "normalization": "v1 (khmer_asr.preprocessing.text)",
+  "trained_on_ddd_corpus": "all of it (449,458 clips, 20 speakers)",
+  "comparable_with_thesis_models": false,
+  "python": "3.12.10",
+  "limit": null
+}

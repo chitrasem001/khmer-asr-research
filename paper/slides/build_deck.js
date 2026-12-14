@@ -342,7 +342,7 @@ pres.addSection({ title: "Results" });
 		...axis, ...chartText, objectName: "community fleurs",
 	});
 	stat(s, 8.4, 1.5, 4.3, pct(krama.all), `Krama on all ${krama.n} FLEURS clips, ${-comm.krama_minus_m2[0]} points better than our best (M2, paired CI ${-comm.krama_minus_m2[2]}–${-comm.krama_minus_m2[1]})`, C.accent4);
-	card(s, 8.4, 3.65, 4.3, 1.45, "Fair on FLEURS only", "Krama trained on all of our corpus, incl. our test speakers and sentences.", C.text2, "fair");
+	card(s, 8.4, 3.65, 4.3, 1.45, "Fair on FLEURS only", (comm.krama_test_cer === null ? "Krama trained on all of our corpus, incl. our test speakers and sentences." : `It trained on all of our corpus, so its ${comm.krama_test_cer.toFixed(2)}% on our test set is not comparable.`), C.text2, "fair");
 	card(s, 8.4, 5.2, 4.3, 1.45, "English words cost everyone", `${krama.n_latin} of ${krama.n} references contain Latin text: every model scores 19–27% there.`, C.accent2, "latin");
 	s.addNotes(`Krama (Nukthean, Nov 2026): 343M parameters, 1,569 h from 8 sources. We ran its INT8 ONNX encoder with our own loader (its Python code was not run), greedy decoding, ${comm.krama_minutes} min on the laptop CPU. On Khmer-only clips it scores ${pct(krama.khmer_only)}, matching its card's 6.50%, which confirms our loader. Consistent with RQ2: more and more varied data still pays.`);
 }
@@ -382,7 +382,7 @@ pres.addSection({ title: "Status and next steps" });
 		["22 Oct – 4 Nov", "Literature, proposal, audit, baselines", "Done"],
 		["28 Oct – 1 Nov", "M1, data scaling, M2, full-data model", "Done"],
 		["Nov – Dec", "Error analysis, normalization v2, paper (EN + KM), thesis draft, demo", "Done"],
-		["Dec", "Community-model benchmark; lock test set with Dr. Mao", "In progress"],
+		["Dec", "Community-model benchmark (done); lock test set with Dr. Mao", "In progress"],
 		["Dec – Jan", "Optional M2 on 872 h (needs dataset access)", "Waiting"],
 		["Jan – 24 Feb", "Revise thesis, defense slides", "Planned"],
 	], { x: M, y: 1.55, w: 8.2 }, [1.9, 4.6, 1.7]);
