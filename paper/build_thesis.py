@@ -36,8 +36,8 @@ TITLE = "An Experimental Study of Fine-Tuning Strategies for Pretrained Models i
 TITLE_KM = ("ការសិក្សាពិសោធន៍លើយុទ្ធសាស្ត្រនៃការបណ្តុះបណ្តាលបន្ថែម (Fine-Tuning) "
             "ម៉ូដែលដែលបានបណ្តុះបណ្តាលជាមុន សម្រាប់ការសម្គាល់សំឡេងនិយាយភាសាខ្មែរ (ASR)")
 AUTHOR = "Sem Chitra"
-AUTHOR_KM = "[ឈ្មោះជាអក្សរខ្មែរ]"  # placeholder: the author writes their name in Khmer
-PROGRAM = "Master of Data Science & Engineering"  # to confirm with the author
+AUTHOR_KM = "សែម ចិត្រា"
+PROGRAM = "Master of Data Science & Engineering"  # confirmed by the author, 17 Dec 2026
 SUPERVISOR = "Dr. Chhim Bunchhun"
 LOGO = ROOT / "paper" / "assets" / "rupp_seal.jpeg"  # from the advisor's template; git-ignored
 SUBMISSION = "February 2027"
