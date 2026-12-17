@@ -1,12 +1,12 @@
 # Chapter 2 — Literature Review
 
-Draft for the thesis *An Experimental Study of Fine-Tuning Strategies for Pretrained Models in Khmer
-ASR* (Sem Chitra; advisor Dr. Mao Makara). Last literature search: **5 Nov 2026** (arXiv, ACL
+Draft for the research report *An Experimental Study of Fine-Tuning Strategies for Pretrained Models in Khmer
+ASR* (Sem Chitra; advisor Dr. Chhim Bunchhun). Last literature search: **5 Nov 2026** (arXiv, ACL
 Anthology, IEEE Xplore through web search, general web; repeat before submission). Three sources
 (Srun et al., 2022; Lim, 2016; R28) could only be checked through their abstracts and listings; their full texts are still to be
 read.
 
-Conventions: numbers reported by other authors are marked *published*; numbers from this thesis
+Conventions: numbers reported by other authors are marked *published*; numbers from this study
 are marked *ours*. Model cards are not peer-reviewed and are marked as such. References are listed
 at the end; every entry was opened and checked when it was added (dates in `docs/decisions.md`).
 
@@ -17,7 +17,7 @@ at the end; every entry was opened and checked when it was added (dates in `docs
 Automatic speech recognition (ASR) for Khmer sits where three lines of work meet: large pretrained
 speech models that cover many languages, methods for adapting those models cheaply to one
 language, and the practical problems of a low-resource language with its own script. This chapter
-reviews each line, then the small body of Khmer-specific work, and ends with the gap this thesis
+reviews each line, then the small body of Khmer-specific work, and ends with the gap this study
 addresses (Section 2.9, Table 2.2) and a short conclusion (Section 2.10).
 
 ## 2.2 From Pipelines to End-to-End Recognition
@@ -32,7 +32,7 @@ time-delay neural network (CNN-TDNN) acoustic model for large-vocabulary continu
 on a plain TDNN by 14% relative on average (*published*; Srun et al., 2022).
 
 End-to-end models replace this pipeline with one network trained from audio and text pairs. Two
-families matter for this thesis:
+families matter for this study:
 
 - **CTC models.** Connectionist temporal classification (Graves et al., 2006) trains a network to emit one label
   (or a blank) per audio frame and sums over all alignments, so no frame-level segmentation is
@@ -64,7 +64,7 @@ transcribe anything.
   out of the box.
 - **Omnilingual ASR** (Omnilingual ASR Team, 2025) extends coverage to more than 1,600 languages with models from 300M to
   7B parameters and is designed so communities can add a language from a few samples
-  (*published*). It appeared after the models in this thesis were chosen; a community Khmer model
+  (*published*). It appeared after the models in this study were chosen; a community Khmer model
   built on it is listed in Table 2.1.
 
 **Which pretraining adapts better?** Rouditchenko et al. (2023) compare self-supervised (XLS-R) and
@@ -84,7 +84,7 @@ language or task. **Parameter-efficient** methods train a small number of new we
 - **LoRA** (Hu et al., 2021) adds trainable low-rank matrices to frozen weight matrices and, for GPT-3, cuts
   trainable parameters by about 10,000 times with no added inference latency (*published*).
 
-Two choices recur in all of these methods and are central to this thesis: **what is trained**
+Two choices recur in all of these methods and are central to this study: **what is trained**
 (all weights, as in our Whisper runs, versus a small adapter on a frozen base, as in our MMS runs)
 and **where the trainable part starts** (random initialization versus an existing adapter). The
 second choice is the strategy tested in our M2 experiment: the released Khmer adapter of MMS is used
@@ -94,7 +94,7 @@ Khmer.
 **Controlled fine-tuning studies.** The closest methodological template is a controlled study of
 Whisper fine-tuning for Assamese, another low-resource language with its own script, which changes
 one factor at a time on a fixed test set and reports a 93.10% relative CER reduction over zero-shot
-Whisper (*published*; Das et al., 2026). This thesis follows the same one-variable-at-a-time design.
+Whisper (*published*; Das et al., 2026). This study follows the same one-variable-at-a-time design.
 
 ## 2.5 Benchmarks and Data for Khmer
 
@@ -112,7 +112,7 @@ Whisper (*published*; Das et al., 2026). This thesis follows the same one-variab
 - **The DDD Khmer ASR Cultural Dataset** (Digital Divide Data, n.d.; CC BY-SA 4.0) is the largest open Khmer ASR corpus.
   Its card reports 727.94 hours and 12 speakers; our full audit finds 1,073.9 hours, 20 speakers and,
   crucially, that every sentence is read by four speakers (*ours*, Chapter 3). It is the training
-  and main test corpus of this thesis.
+  and main test corpus of this study.
 
 ## 2.6 The Khmer Script and What It Means for ASR
 
@@ -122,7 +122,7 @@ shape both modelling and evaluation:
 
 1. **No spaces between words.** Spaces mark phrases rather than words and are used inconsistently.
    Word error rate therefore depends on a word segmenter, and character error rate (CER) is the
-   more reliable metric; this thesis reports CER with spaces removed as the primary metric and a
+   more reliable metric; this study reports CER with spaces removed as the primary metric and a
    space-sensitive CER as secondary (Chapter 3).
 2. **Subscript consonants.** Consonant clusters are written with a subscript form, encoded in
    Unicode as the sign COENG followed by a consonant. Errors on these signs are a distinct error
@@ -178,10 +178,10 @@ Face (the last four rows of Table 2.1; cards read on 9 December 2026). They are 
 earlier community fine-tunes — up to about 1,600 hours of training speech — but three of the four
 train on the DDD corpus, two on all or nearly all of it. Any test drawn from that corpus therefore
 contains speakers and sentences these models have heard, so it cannot rank them fairly against each
-other or against the models of this thesis; FLEURS is the only shared test that none of them trains
+other or against the models of this study; FLEURS is the only shared test that none of them trains
 on, and even there the cards use different clip subsets (655, 755 or 771 clips) and normalization. One
 card normalizes ឲ្យ and អោយ to ឱ្យ before scoring (Nukthean, 2026a) — the same spelling variant that the error
-analysis of this thesis identifies (Chapter 4). A fifth model listed in November 2026,
+analysis of this study identifies (Chapter 4). A fifth model listed in November 2026,
 phonsobon/khmer-asr-Conformer-CTC, was no longer available on 9 December 2026. None of these models
 is described in a peer-reviewed paper, and none compares training choices under one protocol; they
 strengthen the case for a leakage-aware benchmark rather than close the gap in Section 2.9.
@@ -195,7 +195,7 @@ tested on text it memorized. Our split holds out both speakers and every sentenc
 accurate on speakers it trained on than on new ones (*ours*, Chapter 4).
 
 **Uncertainty.** Bisani and Ney (2004) introduced bootstrap confidence intervals for ASR error rates
-and showed that resampling sentences gives narrower intervals than resampling speakers. This thesis
+and showed that resampling sentences gives narrower intervals than resampling speakers. This study
 reports 95% bootstrap intervals over clips and paired bootstrap tests between systems on the same
 clips; because errors from one speaker are correlated, intervals over clips may be optimistic, and
 speaker-level resampling (or a blockwise bootstrap; Liu & Peng, 2019)) is a stricter alternative noted as a
@@ -207,9 +207,9 @@ our FLEURS numbers are only approximately comparable to published ones.
 
 ## 2.9 Research Gap
 
-*Table 2.2. What existing Khmer work covers, and what this thesis adds.*
+*Table 2.2. What existing Khmer work covers, and what this study adds.*
 
-| Aspect | Prior Khmer work | This thesis |
+| Aspect | Prior Khmer work | This study |
 |---|---|---|
 | Test set | FLEURS or unstated; DDD-trained models without a documented split | Leakage-free split of the DDD corpus (unseen speakers and sentences) + FLEURS |
 | Normalization | Rarely documented | Protocol v1 from the corpus's full character inventory |
@@ -226,7 +226,7 @@ gain from fine-tuning, (2) the effect of data quantity, (3) the effect of a Khme
 and (4) the difference between model families. The Khmer ASR papers found either use hybrid HMM
 systems (Seng et al., 2008; Srun et al., 2022; Lim, 2016) or fine-tune a pretrained model inside an application without a controlled
 comparison ("RAG-powered Khmer audio learning," n.d.); other recent Khmer work in these venues concerns scene-text recognition rather than
-speech (Nom et al., 2024). This thesis addresses that gap with research questions RQ1–RQ4.
+speech (Nom et al., 2024). This study addresses that gap with research questions RQ1–RQ4.
 
 
 ## 2.10 Conclusion

@@ -1,15 +1,15 @@
-# Chapter 6 — Conclusion and Recommendation
+# Chapter 6 — Conclusion
 
-Draft. Restructured to follow the RUPP sample thesis. All numbers are CER with spaces removed,
+Draft. Follows the RUPP research report format. All numbers are CER with spaces removed,
 normalization protocol v1, on the leakage-free test set (four unseen speakers, unseen sentences, 3,712
 clips) unless marked FLEURS (771 clips) or seen speakers (1,891 clips). Results are provisional until
 the test set is locked.
 
 ---
 
-## 6.1 Conclusion
+## 6.1 Summary of Findings
 
-This thesis set out to measure, under controlled conditions, how much pretrained speech models
+This study set out to measure, under controlled conditions, how much pretrained speech models
 improve on Khmer when fine-tuned, and which choices drive the improvement. A full audit of the
 largest open Khmer speech corpus showed that every sentence is read by four speakers, so we built a
 split that holds out both test speakers and every sentence they read, and a single documented
@@ -64,7 +64,7 @@ Two findings concern how Khmer ASR should be evaluated rather than which model i
 
 ## 6.2 Contribution and Practical Implication
 
-The study makes four contributions (Section 1.5). It provides the first controlled, leakage-free
+The study makes four contributions (Section 1.4). It provides the first controlled, leakage-free
 measurements of fine-tuning, data quantity, a Khmer-specific adapter initialization and model family for
 Khmer ASR; an audit of the largest open Khmer corpus and an evaluation protocol that other work can
 reuse; evidence that seen-speaker testing and spelling variants distort Khmer error rates; and open code,
@@ -110,12 +110,12 @@ evaluation that holds out speakers and sentences and documents its normalization
 6. **Targeted data** for the weakest classes — digits, numbers read aloud and English loanwords — and
    noise or channel augmentation for robustness.
 7. **Larger or newer models** (Whisper medium or large with parameter-efficient fine-tuning; Omnilingual
-   ASR) under the same protocol, so their results stay comparable with this thesis.
+   ASR) under the same protocol, so their results stay comparable with this study.
 
 ## 6.4 Final Remarks
 
 Khmer speech recognition no longer lacks models; it lacks comparable evidence about how to adapt them.
-This thesis has shown that, with an honest test set and one documented protocol, a few controlled
+This study has shown that, with an honest test set and one documented protocol, a few controlled
 experiments on a single rented GPU are enough to answer practical questions: fine-tuning makes Whisper
 usable, more data keeps helping, a Khmer starting point improves MMS for free, and the best model
 depends on the speech it will hear. The same protocol can now be applied to new and larger Khmer models,

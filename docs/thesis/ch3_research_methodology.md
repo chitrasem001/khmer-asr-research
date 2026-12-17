@@ -1,12 +1,15 @@
-# Chapter 3 — Research Methodology
+# Chapter 3 — Methodology
 
-Draft. Merges the former Chapter 3 (Dataset and Methodology) and Chapter 4 (Implementation and Experimental Setup), following the structure of the RUPP sample thesis. The split and the normalization protocol are provisional until approved; the test set is then locked (`lock_test: true` in `configs/data.yaml`).
+Draft. Merges the former Chapter 3 (Dataset and Methodology) and Chapter 4 (Implementation and Experimental Setup), following the RUPP research report format. The split and the normalization protocol are provisional until approved; the test set is then locked (`lock_test: true` in `configs/data.yaml`).
 
 ---
 
-## 3.1 Overview
+## 3.1 Research Design
 
-This chapter describes how the study was carried out. Section 3.2 describes the corpus and the full
+The study is quantitative and experimental: pretrained models are fine-tuned under controlled
+conditions, one variable is changed at a time (whether to fine-tune, how much data, which model
+family, how the adapter is initialized), and every model is scored with the same metric on the same
+held-out test sets. This chapter describes how the study was carried out. Section 3.2 describes the corpus and the full
 audit that found its structure; Section 3.3 builds a split that holds out both test speakers and every
 sentence they read; Sections 3.4 and 3.5 define the text-normalization protocol and the metrics;
 Section 3.6 sets out the experiments, each of which changes one variable. Sections 3.7 and 3.8 describe
@@ -22,12 +25,12 @@ The study uses the **Khmer ASR Cultural Dataset** from Digital Divide Data (n.d.
 on Cambodian cultural topics, stored as 4,447 parquet files with audio and metadata (speaker,
 transcript, topic, duration).
 
-**Data availability.** All experiments in this thesis used the corpus while it was openly
+**Data availability.** All experiments in this study used the corpus while it was openly
 downloadable (last download 31 October 2026). By 11 November 2026 the publisher had made it *gated
 with manual approval* on Hugging Face: downloading now requires an access request that Digital Divide
 Data approves. The licence (CC BY-SA 4.0) is unchanged. Reproducing the experiments therefore needs
 approved access. The split manifests (clip IDs and transcripts), predictions and run logs released
-with this thesis contain no audio and remain public, with attribution to Digital Divide Data.
+with this study contain no audio and remain public, with attribution to Digital Divide Data.
 
 ### 3.2.1 Full-Corpus Audit
 

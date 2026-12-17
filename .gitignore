@@ -59,3 +59,6 @@ node_modules/
 
 # Advisor-provided sample thesis (another student's work; not ours to publish)
 docs/sample/
+
+# RUPP logos copied from the advisor template (not ours to publish)
+paper/assets/rupp_*

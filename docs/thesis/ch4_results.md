@@ -1,6 +1,6 @@
 # Chapter 4 — Data Analysis and Results
 
-Draft. Former Chapter 5 (Results and Error Analysis), renumbered to follow the RUPP sample thesis.
+Draft. Former Chapter 5 (Results and Error Analysis), renumbered to follow the RUPP report format.
 
 ---
 

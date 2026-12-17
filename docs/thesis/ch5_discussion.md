@@ -1,6 +1,6 @@
 # Chapter 5 — Discussion
 
-Draft. New chapter required by the structure of the RUPP sample thesis. It interprets the results of
+Draft. New chapter required by the structure of the RUPP report format. It interprets the results of
 Chapter 4 and introduces no new measurements; every number is taken from Chapter 4. Explanations of
 *why* a result occurred are interpretations unless an experiment tested them, and are worded as such.
 
@@ -131,7 +131,7 @@ effect.
 
 **Zero-shot failure and fine-tuning gains.** The failure of zero-shot Whisper agrees with the 103.19%
 CER reported for Whisper-large-v3 on FLEURS Khmer (Singh et al., 2026), and the large gain from
-fine-tuning follows the pattern of the controlled Assamese study (Das et al., 2026), which this thesis
+fine-tuning follows the pattern of the controlled Assamese study (Das et al., 2026), which this study
 takes as its methodological template. BuzzASR's fine-tuned Whisper-large-v3 reports 25.99% CER on
 FLEURS Khmer (*published*); our best models score 14.36% (MMS, M2) and 18.61% (Whisper small) on FLEURS
 under our own normalization. Because the normalization, the clip set and the training data differ,
@@ -149,9 +149,9 @@ on all or nearly all of it (Section 2.7). The audit in Chapter 3 shows why such 
 on any test drawn from that corpus: every sentence is read by four speakers, so a model trained on the
 corpus has heard the test sentences. On FLEURS, the one fair shared test, the community model Krama is
 2.99 points better than our best model. On our own test set it scores 2.20%, but that number is
-not a result: Krama has heard every test speaker and sentence in training. This does not contradict the findings of this thesis; it
+not a result: Krama has heard every test speaker and sentence in training. This does not contradict the findings of this study; it
 confirms the data-scaling result, since Krama trained on about sixteen times more, and more varied,
-speech. What the community models do not provide — and what this thesis does — is a controlled
+speech. What the community models do not provide — and what this study does — is a controlled
 measurement of which training choices produce the improvement.
 
 **Evaluation practice.** Holding out speakers is standard in ASR evaluation; this study shows that for

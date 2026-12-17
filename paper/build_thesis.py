@@ -25,7 +25,7 @@ from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
-from docx.shared import Cm, Pt, RGBColor
+from docx.shared import Cm, Inches, Pt, RGBColor
 
 ROOT = Path(__file__).resolve().parents[1]
 THESIS = ROOT / "docs" / "thesis"
@@ -37,18 +37,18 @@ TITLE_KM = ("ការសិក្សាពិសោធន៍លើយុទ្�
             "ម៉ូដែលដែលបានបណ្តុះបណ្តាលជាមុន សម្រាប់ការសម្គាល់សំឡេងនិយាយភាសាខ្មែរ (ASR)")
 AUTHOR = "Sem Chitra"
 AUTHOR_KM = "[ឈ្មោះជាអក្សរខ្មែរ]"  # placeholder: the author writes their name in Khmer
-PROGRAM = "Master of Data Science & Engineering"  # as in the sample thesis; to confirm
-SUPERVISOR = "Dr. Mao Makara"
-SUPERVISOR_KM = "បណ្ឌិត ម៉ៅ មករា"
+PROGRAM = "Master of Data Science & Engineering"  # to confirm with the author
+SUPERVISOR = "Dr. Chhim Bunchhun"
+LOGO = ROOT / "paper" / "assets" / "rupp_seal.jpeg"  # from the advisor's template; git-ignored
 SUBMISSION = "February 2027"
 
 CHAPTERS = [  # (file, chapter title in capitals)
     ("ch1_introduction.md", "INTRODUCTION"),
     ("ch2_literature_review.md", "LITERATURE REVIEW"),
-    ("ch3_research_methodology.md", "RESEARCH METHODOLOGY"),
+    ("ch3_research_methodology.md", "METHODOLOGY"),
     ("ch4_results.md", "DATA ANALYSIS AND RESULTS"),
     ("ch5_discussion.md", "DISCUSSION"),
-    ("ch6_conclusion.md", "CONCLUSION AND RECOMMENDATION"),
+    ("ch6_conclusion.md", "CONCLUSION"),
 ]
 LATIN_FONT = "Times New Roman"
 KHMER_FONT = "Khmer OS Siemreap"
@@ -138,7 +138,8 @@ def add_field(par, instr: str, placeholder: str = "") -> None:
 def setup(doc) -> None:
     sec = doc.sections[0]
     sec.page_width, sec.page_height = Cm(21.0), Cm(29.7)
-    sec.left_margin = sec.right_margin = sec.top_margin = sec.bottom_margin = Cm(2.54)
+    sec.right_margin = sec.top_margin = sec.bottom_margin = Cm(2.54)
+    sec.left_margin = Cm(3.17)  # binding margin, as in the advisor's template
     styles = doc.styles
     normal = styles["Normal"]
     normal.font.name, normal.font.size = LATIN_FONT, Pt(12)
@@ -184,6 +185,8 @@ def setup(doc) -> None:
         f.alignment, f.first_line_indent, f.line_spacing = align, Cm(0), 1.15
         f.space_before, f.space_after = Pt(6), Pt(6)
         f.keep_with_next = name == TABLE_CAPTION
+    for name in ("Heading 2", "Heading 3"):  # template: sections 6 pt before, chapters 12 pt
+        styles[name].paragraph_format.space_before = Pt(6)
     for name in ("List Bullet", "List Number", "List Bullet 2", "List Number 2"):
         f = styles[name].paragraph_format
         f.line_spacing, f.space_after = 1.5, Pt(3)
@@ -372,19 +375,24 @@ def add_markdown(doc, md: str, chapter: tuple[int, str] | None = None) -> None:
 
 # --------------------------------------------------------------------------- front matter
 def title_page(doc, committee: bool) -> None:
+    if not committee and LOGO.exists():  # the template shows the seal on the first cover only
+        p = doc.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.first_line_indent = Cm(0)
+        p.add_run().add_picture(str(LOGO), width=Inches(1.17), height=Inches(1.16))
     centered(doc, "សាកលវិទ្យាល័យភូមិន្ទភ្នំពេញ", 16, khmer_font=KHMER_TITLE_FONT)
-    centered(doc, "ROYAL UNIVERSITY OF PHNOM PENH", 14, bold=True, space_after=48)
+    centered(doc, "ROYAL UNIVERSITY OF PHNOM PENH", 12, bold=True, space_after=48)
     centered(doc, TITLE_KM, 14, space_after=12, khmer_font=KHMER_TITLE_FONT)
     centered(doc, TITLE, 14, bold=True, space_after=48)
-    for line in ("A Thesis", "In Partial Fulfillment of the Requirements for the Degree of", PROGRAM):
+    for line in ("A Research Report", "In Partial Fulfilment of the Requirement for the Degree of",
+                 PROGRAM):
         centered(doc, line, 13, space_after=2)
     doc.paragraphs[-1].paragraph_format.space_after = Pt(48)
     centered(doc, AUTHOR_KM, 14, khmer_font=KHMER_TITLE_FONT)
     centered(doc, AUTHOR, 14, bold=True, space_after=36 if committee else 96)
     if committee:
-        rows = [("Examination committee:", f"{SUPERVISOR_KM} (Supervisor)"),
-                ("", "[Committee member — to be confirmed]"),
-                ("", "[Committee member — to be confirmed]"),
+        rows = [("Examination committee:", "[Chairperson — to be confirmed]"),
+                ("", f"{SUPERVISOR} (Supervisor)"),
                 ("", "[Committee member — to be confirmed]")]
         for left, right in rows:
             p = doc.add_paragraph()
@@ -395,7 +403,7 @@ def title_page(doc, committee: bool) -> None:
             p.add_run("\t")
             add_text(p, right)
         doc.paragraphs[-1].paragraph_format.space_after = Pt(48)
-    centered(doc, SUBMISSION, 14, bold=True)
+    centered(doc, SUBMISSION, 20, bold=True)
 
 
 def abstracts(doc) -> None:
@@ -413,13 +421,16 @@ def statements(doc) -> None:
     heading(doc, "SUPERVISOR’S RESEARCH SUPERVISION STATEMENT")
     body_paragraph(doc, "**TO WHOM IT MAY CONCERN**", indent=False)
     for label, value in (("Name of program", PROGRAM), ("Name of candidate", AUTHOR),
-                         ("Title of thesis", TITLE + ".")):
+                         ("Title of research report", TITLE + ".")):
         body_paragraph(doc, f"**{label}:** {value}", indent=False)
     body_paragraph(doc, "This is to certify that the above-named candidate completed the research "
-                   "carried out for the above-titled master’s thesis under my direct supervision. "
-                   "This thesis material has not been used for any other degree. I played the "
-                   "following part in the preparation of this thesis: "
-                   "……………………………………………………………………………………………", indent=False)
+                   "carried out for the above-titled master’s research report under my direct "
+                   "supervision. This research material has not been used for any other degree. I "
+                   "played the following part in the preparation of this research report:",
+                   indent=False)
+    for _ in range(2):  # space for the supervisor to write by hand
+        body_paragraph(doc, "…" * 70,
+                       indent=False, align=WD_ALIGN_PARAGRAPH.LEFT)
     for line in (f"Supervisor’s name: {SUPERVISOR}", "Supervisor’s signature: ……………………………",
                  "Date: ……………………………………"):
         p = body_paragraph(doc, line, indent=False, align=WD_ALIGN_PARAGRAPH.LEFT)
@@ -427,16 +438,18 @@ def statements(doc) -> None:
 
     heading(doc, "CANDIDATE’S STATEMENT")
     body_paragraph(doc, "**TO WHOM IT MAY CONCERN**", indent=False)
-    body_paragraph(doc, f"This is to certify that the thesis that I, {AUTHOR}, hereby present "
+    body_paragraph(doc, f"This is to certify that the research report that I, {AUTHOR}, hereby present "
                    f"entitled “{TITLE}” for the degree of {PROGRAM} at the Royal University of "
                    "Phnom Penh is entirely my own work and that it has not been used to fulfill the "
                    "requirements of any other qualification in whole or in part, at this or any "
                    "other University or equivalent institution.", indent=False)
     body_paragraph(doc, "No reference to, or quotation from, this document may be made without the "
                    "written approval of the author.", indent=False)
-    for line in (f"Signed by {AUTHOR}: ……………………………", "Date: ……………………………………",
+    for line in (f"Signed by the candidate ({AUTHOR}): ……………………………", "Date: ……………………………………",
                  f"Signed by Supervisor ({SUPERVISOR}): ……………………………",
-                 "Date: ……………………………………"):
+                 "Supervisor’s signature: ……………………………", "Date: ……………………………………",
+                 "Signed by Supervisor: ……………………………",
+                 "Supervisor’s signature: ……………………………", "Date: ……………………………………"):
         p = body_paragraph(doc, line, indent=False, align=WD_ALIGN_PARAGRAPH.LEFT)
         p.paragraph_format.space_before = Pt(18)
 

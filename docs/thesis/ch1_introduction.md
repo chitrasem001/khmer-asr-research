@@ -1,13 +1,13 @@
 # Chapter 1 — Introduction
 
-Draft for the thesis *An Experimental Study of Fine-Tuning Strategies for Pretrained Models in Khmer
-ASR* (Sem Chitra; advisor Dr. Mao Makara). Citations follow APA 7th edition (`references.md`).
+Draft for the research report *An Experimental Study of Fine-Tuning Strategies for Pretrained Models in Khmer
+ASR* (Sem Chitra; advisor Dr. Chhim Bunchhun). Citations follow APA 7th edition (`references.md`).
 Results are provisional until the test set is locked (split option D and the normalization protocol
 are awaiting approval).
 
 ---
 
-## 1.1 Background and Motivation
+## 1.1 Background to the Study
 
 Automatic speech recognition (ASR) turns spoken audio into text. It underlies voice search,
 captioning, transcription of meetings and archives, and spoken interfaces for people who find typing
@@ -47,9 +47,13 @@ Without a controlled, leakage-free comparison, a developer of Khmer speech techn
 which model to start from, how much transcribed data is worth collecting, or whether a Khmer-specific
 adaptation is worth its cost.
 
-## 1.3 Research Questions and Objectives
+## 1.3 Aim and Objectives of the Study
 
-This study answers four research questions:
+**Aim.** The aim of this study is to measure, under controlled and leakage-free conditions,
+how much fine-tuning strategies for pretrained speech models reduce character errors in Khmer
+automatic speech recognition, and which strategy suits which kind of speech.
+
+**Research questions.** To reach this aim, the study answers four research questions:
 
 - **RQ1 — Fine-tuning.** How much does fine-tuning a pretrained ASR model on Khmer reduce CER,
   compared with the same model without fine-tuning?
@@ -60,7 +64,7 @@ This study answers four research questions:
 - **RQ4 — Model family.** How do a CTC model (MMS) and an encoder-decoder model (Whisper) compare on
   CER in and out of domain, and on training cost?
 
-To answer them, the study has six objectives:
+**Objectives.** To answer them, the study has six objectives:
 
 1. Audit the full Khmer corpus and build a **leakage-free split** that holds out both test speakers
    and every sentence they read.
@@ -74,28 +78,11 @@ To answer them, the study has six objectives:
 6. Release the code, configurations, split manifests and run logs so that every number can be
    reproduced.
 
-## 1.4 Scope of the Study
+## 1.4 Rationale of the Study
 
-The scope of the study is deliberately narrow, so that every comparison is controlled:
-
-- **Speech type.** Read speech on cultural topics from one corpus, plus FLEURS as an out-of-domain
-  test. Spontaneous and conversational speech are out of scope.
-- **Speakers.** The corpus has 20 speakers; four are held out for testing. Conclusions about
-  individual speakers or about gender are not drawn from four test speakers.
-- **Models.** Two pretrained families: Whisper small (full fine-tuning) and MMS-1B (adapter
-  training). Larger Whisper models were evaluated zero-shot only, because of the GPU budget.
-- **Metric.** CER with spaces removed is the primary metric; word error rate is not reported, as it
-  would depend on a word segmenter.
-- **Resources.** About 23 USD of rented GPU time (one NVIDIA A40) was used for all fine-tuning, out
-  of a 200 USD budget. Every experiment fits a single 48 GB GPU.
-- **Licences.** MMS is licensed for non-commercial use only (CC BY-NC 4.0); Whisper is Apache-2.0.
-  The dataset is CC BY-SA 4.0.
-
-The limitations that follow from this scope are discussed in Section 6.3.
-
-## 1.5 Significance of the Study
-
-The study contributes to research on Khmer speech technology and to its practice in four ways:
+Published Khmer speech-recognition results cannot be compared with one another, so a developer cannot tell which approach works best (Section 1.2). This
+study is needed to close that gap, and it contributes to research on Khmer speech technology and to
+its practice in four ways:
 
 - **Academic contribution.** It gives the first controlled measurements, for Khmer, of the gain from
   fine-tuning (RQ1), the effect of data quantity (RQ2), the effect of a Khmer-specific starting point
@@ -117,14 +104,33 @@ The study contributes to research on Khmer speech technology and to its practice
   are released so that every number can be reproduced, together with a demonstration application that
   compares models and produces timed Khmer subtitles.
 
-## 1.6 Structure of the Study
+## 1.5 Limitation and Scope
 
-This thesis is organized into six chapters. Following this introduction, Chapter 2 reviews pretrained
+The scope of the study is deliberately narrow, so that every comparison is controlled:
+
+- **Speech type.** Read speech on cultural topics from one corpus, plus FLEURS as an out-of-domain
+  test. Spontaneous and conversational speech are out of scope.
+- **Speakers.** The corpus has 20 speakers; four are held out for testing. Conclusions about
+  individual speakers or about gender are not drawn from four test speakers.
+- **Models.** Two pretrained families: Whisper small (full fine-tuning) and MMS-1B (adapter
+  training). Larger Whisper models were evaluated zero-shot only, because of the GPU budget.
+- **Metric.** CER with spaces removed is the primary metric; word error rate is not reported, as it
+  would depend on a word segmenter.
+- **Resources.** About 23 USD of rented GPU time (one NVIDIA A40) was used for all fine-tuning, out
+  of a 200 USD budget. Every experiment fits a single 48 GB GPU.
+- **Licences.** MMS is licensed for non-commercial use only (CC BY-NC 4.0); Whisper is Apache-2.0.
+  The dataset is CC BY-SA 4.0.
+
+The limitations that follow from this scope are discussed in Section 6.3.
+
+## 1.6 Structure of Study
+
+This report is organized into six chapters. Following this introduction, Chapter 2 reviews pretrained
 speech models, methods for adapting them to one language, Khmer speech resources, the properties of
 the Khmer script that affect recognition and evaluation, recent Khmer models, and evaluation practice,
 and it states the research gap.
 
-Chapter 3 describes the research methodology: the corpus and its audit, the leakage-free split, the
+Chapter 3 describes the methodology: the corpus and its audit, the leakage-free split, the
 text-normalization protocol, the metrics, the experimental design, the models and their training
 configuration, the computing environment, and the demonstration application.
 

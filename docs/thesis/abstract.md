@@ -1,7 +1,7 @@
 # Abstract
 
 Khmer is under-resourced for automatic speech recognition (ASR), and published Khmer results cannot
-be compared because they use different test sets, text normalization and training data. This thesis
+be compared because they use different test sets, text normalization and training data. This study
 presents a controlled study of fine-tuning pretrained speech models for Khmer. A full audit of the
 largest open Khmer corpus (450,396 utterances, 1,073.9 hours, 20 speakers) shows that every sentence
 is read by four speakers, so a random split leaks test sentences into training. We therefore build a
